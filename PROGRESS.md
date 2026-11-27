@@ -2,7 +2,9 @@
 
 Tick a box only when `pnpm check` is green after that stage.
 
-- [ ] 01 Domain types, schemas, grading
+- [ ] 01a Techniques table + domain types
+- [ ] 01b Grading + formatting (with tests)
+- [ ] 01c Valibot schemas (with tests)
 - [ ] 02 RNG + generator framework + addition/subtraction
 - [ ] 03 Multiplication, division, percent generators
 - [ ] 04 Radical/estimate generators + verification suite + diagnostic set
@@ -22,6 +24,8 @@ Tick a box only when `pnpm check` is green after that stage.
 ## Decisions
 
 - (plan) Sessions store a `plan` (technique id + seed per question) so Resume reproduces the same problems.
+- (plan) `types.ts` holds hand-written interfaces exactly as in the specs; `schemas.ts` holds plain Valibot schemas;
+  `schemas.test.ts` checks that parsed output is assignable to the interface (no `v.InferOutput` for the stored types).
 
 (Model: add one line per ambiguity you resolved.)
 

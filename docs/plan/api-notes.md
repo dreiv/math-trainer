@@ -65,6 +65,26 @@ Confirmed present: `Play`, `Square`, `Check`, `X`, `History`, `RotateCcw`, `Time
 import { Play } from '@lucide/vue'
 ```
 
+## valibot (long-stable 1.x API; basics only)
+
+```ts
+import * as v from 'valibot'
+
+const GradeSchema = v.picklist(['right', 'close', 'wrong'])
+const AttemptSchema = v.object({
+  problemId: v.string(),
+  givenText: v.nullable(v.string()),
+  timeMs: v.pipe(v.number(), v.minValue(0)),
+  grade: GradeSchema,
+})
+const attempt = v.parse(AttemptSchema, data) // throws v.ValiError on invalid input
+const result = v.safeParse(AttemptSchema, data) // { success: boolean, output, issues }
+const attempts = v.array(AttemptSchema)
+```
+
+Also available: `v.literal`, `v.union`, `v.optional`, `v.record`, `v.boolean`, `v.integer`. For anything else, search the
+`.d.ts` for that one name (do not open the whole file).
+
 ## Not yet verified (check the `.d.ts` first)
 
 Pinia 4 setup-store details, `useLocalStorage` options in `@vueuse/core` 15, `vue-chartjs` `Line` props, Valibot 1.x
