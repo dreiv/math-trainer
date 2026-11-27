@@ -1,0 +1,57 @@
+import type { Family, Level, TechniqueId } from './techniques'
+
+export type { Family, Level, TechniqueId }
+
+export type Grade = 'right' | 'close' | 'wrong'
+
+export type Answer =
+  | { kind: 'number'; value: number; precision: number; mode: 'exact' | 'estimate' }
+  | { kind: 'radical'; coeff: number; radicand: number } // coeff√radicand, e.g. 6√2
+
+/** A generated problem. Never stored: it is rebuilt from the session plan. */
+export interface Problem {
+  id: string // `${seed}-${index}`
+  techniqueId: TechniqueId
+  family: Family
+  level: Level
+  prompt: string // display text, uses × ÷ − √ ∛
+  expr: string // ASCII, mathjs-evaluable, e.g. "48*52"
+  answer: Answer
+  explanation: string[] // 2–4 short steps of the intended method
+  shortcutFits: boolean // false = the tempting shortcut is inconvenient here
+}
+
+export interface Attempt {
+  problemId: string
+  techniqueId: TechniqueId
+  family: Family
+  level: number
+  prompt: string
+  correctText: string // formatted answer, e.g. "2496" or "6√2"
+  givenText: string | null // what the user typed, raw
+  timeMs: number // Asking → Stop
+  autoGrade: Grade | null
+  grade: Grade
+  error: number | null
+  relError: number | null
+}
+
+export interface Session {
+  id: string // crypto.randomUUID()
+  startedAt: string // ISO
+  mode: 'mixed' | 'focus' | 'diagnostic'
+  level: number // 1–5, ignored for diagnostic
+  focus: TechniqueId | Family | null
+  seed: number
+  plan: { techniqueId: TechniqueId; seed: number }[] // one entry per question, fixed at start
+  attempts: Attempt[]
+  finishedAt: string | null
+}
+
+export interface Settings {
+  questionCount: 5 | 10 | 20
+  level: Level
+  mode: 'mixed' | 'focus' | 'diagnostic'
+  focus: TechniqueId | Family | null
+  showHints: boolean // show the technique title while asking
+}
