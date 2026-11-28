@@ -1,16 +1,16 @@
 # Mental arithmetic rebuilt: from remembered tricks to deliberate expertise
 
-_A research-grounded self-study guide for a technically educated adult returning to mental calculation._
+_A research-grounded guide to mental calculation._
 
 Research checked: 23 November 2026.
 
 ## Start here
 
-You are not trying to relearn mathematics from zero. You are trying to make numerical relationships accessible again, understand why your shortcuts work, and choose a reliable method without overloading your head.
+The aim is not to collect more tricks. It is to make numerical relationships accessible, understand why shortcuts work, and choose a reliable method without overloading working memory.
 
-**My recommendation:** build a small, well-understood repertoire of number-based strategies; make the underlying facts fluent; practise choosing between methods; revisit them over time. Treat mental abacus as an optional specialist path, not a prerequisite.
+**Recommendation:** build a small, well-understood repertoire of number-based strategies; make the underlying facts fluent; practise choosing between methods; revisit them over time. Treat mental abacus as an optional specialist path, not a prerequisite.
 
-There is no established, universally best system covering all adults, all five operations, and all levels of difficulty. The research supports parts of this recommendation, not a head-to-head victory for one complete curriculum. Much of the instructional evidence comes from children, so applying it to an adult returner is a reasonable extrapolation, not a directly proven prescription.
+There is no established, universally best system covering every learner, all five operations, and all levels of difficulty. The research supports parts of this recommendation, not a head-to-head victory for one complete curriculum. Much of the instructional evidence comes from school-age children, so applying it more widely is an extrapolation, not a directly proven prescription.
 
 **The central shift:** do not ask only “What is the answer?” Ask “What structure makes this calculation easy, and what quantity stays unchanged when I rewrite it?”
 
@@ -36,7 +36,7 @@ The diagrams are editable Mermaid source. A Markdown viewer with Mermaid support
 8. Division, fractions, and reciprocals
 9. Radicals: exact forms, estimates, and controlled refinement
 10. Checking your answers
-11. A diagnostic and eight-week rebuilding plan
+11. A diagnostic and eight-week practice plan
 12. Practice problems and worked answer key
 13. One-page strategy reference
 14. Sources and evidence notes
@@ -51,18 +51,18 @@ The diagrams are editable Mermaid source. A Markdown viewer with Mermaid support
 - **Experimentally supported:** an instructional approach improved measured outcomes in particular studies.
 - **Personally effective:** a method is accurate, fast, and manageable for you on the problems you actually encounter.
 
-A shortcut can be mathematically perfect without being the fastest way for you to calculate. A school programme can have positive evidence without being the best investment for an adult who wants to estimate roots.
+A shortcut can be mathematically perfect without being the fastest way for you to calculate. A school programme can have positive evidence without being the best investment for a learner who mainly wants to estimate roots.
 
 ### 1.2 Evidence summary
 
-| Claim                                       | What the evidence supports                                                                                                                                                                                                                              | Important limit                                                                                                          |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Spread practice over time                   | A 2025 mathematics-specific meta-analysis found a small-to-medium advantage for spaced over massed practice: Hedges' g = 0.28 across 27 studies. [S1]                                                                                                   | This does not identify a universally optimal interval schedule.                                                          |
-| Mix problem types                           | A preregistered trial across 54 seventh-grade classes found better delayed test performance after interleaved practice. A 2026 replication report also found a positive, smaller effect. [S2, S3]                                                       | These are school mathematics results, not a direct adult mental-arithmetic comparison.                                   |
-| Test yourself rather than only reread       | Attempting problems exposes what you cannot yet retrieve or execute. However, the 2025 mathematics-specific review found the testing-versus-restudy effect inconclusive: g = 0.18, with a confidence interval crossing zero, across seven studies. [S1] | Do not describe retrieval practice alone as conclusively established for all mathematics learning.                       |
-| Develop flexible strategy use               | Research distinguishes routine accuracy from adaptive use of numerical relationships. Instructional reviews treat adaptive strategy selection as an important goal. [S4, S5]                                                                            | Correlations between flexibility and achievement do not prove that collecting more tricks causes expertise.              |
-| Mental abacus can improve arithmetic        | A three-year randomized trial starting with 204 children found arithmetic benefits compared with equal additional conventional mathematics instruction. [S6]                                                                                            | Benefits were not uniform across measures; the trial did not establish broad cognitive enhancement or adult superiority. |
-| Abacus training makes you generally smarter | A randomized study with 343 vocational-school/college learners found limited, task-related transfer rather than pervasive cognitive gains. [S7]                                                                                                         | Arithmetic improvement is not evidence of an all-purpose intelligence boost.                                             |
+| Claim                                       | What the evidence supports                                                                                                                                                                                                                              | Important limit                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Spread practice over time                   | A 2025 mathematics-specific meta-analysis found a small-to-medium advantage for spaced over massed practice: Hedges' g = 0.28 across 27 studies. [S1]                                                                                                   | This does not identify a universally optimal interval schedule.                                             |
+| Mix problem types                           | A preregistered trial across 54 seventh-grade classes found better delayed test performance after interleaved practice. A 2026 replication report also found a positive, smaller effect. [S2, S3]                                                       | These are school mathematics results, not a direct comparison of mental-arithmetic methods.                 |
+| Test yourself rather than only reread       | Attempting problems exposes what you cannot yet retrieve or execute. However, the 2025 mathematics-specific review found the testing-versus-restudy effect inconclusive: g = 0.18, with a confidence interval crossing zero, across seven studies. [S1] | Do not describe retrieval practice alone as conclusively established for all mathematics learning.          |
+| Develop flexible strategy use               | Research distinguishes routine accuracy from adaptive use of numerical relationships. Instructional reviews treat adaptive strategy selection as an important goal. [S4, S5]                                                                            | Correlations between flexibility and achievement do not prove that collecting more tricks causes expertise. |
+| Mental abacus can improve arithmetic        | A three-year randomized trial starting with 204 children found arithmetic benefits compared with equal additional conventional mathematics instruction. [S6]                                                                                            | Benefits were not uniform across measures; the trial did not establish broad cognitive enhancement.         |
+| Abacus training makes you generally smarter | A randomized study with 343 vocational-school/college learners found limited, task-related transfer rather than pervasive cognitive gains. [S7]                                                                                                         | Arithmetic improvement is not evidence of an all-purpose intelligence boost.                                |
 
 **Practical interpretation:** spacing is a strong default. Learn a method with a short focused block, then mix it with alternatives so you must recognize when it applies. Use self-testing and feedback as tools, without exaggerating the evidence for any single ingredient.
 
@@ -101,7 +101,7 @@ On a common soroban configuration, each column represents a decimal place. Four 
 
 **When to consider the full path:** you enjoy visual manipulation and want high-volume exact arithmetic as a specialist skill. In the child trial, training was three additional hours per week over three years, and the first year focused primarily on the physical abacus. That is evidence of a substantial training pathway, not a quick hack. [S6]
 
-**My recommendation for your goal:** first rebuild number-based arithmetic. Trial abacus separately if it appeals to you. It does not replace understanding division, algebraic identities, or approximation error.
+**Recommendation:** first build number-based arithmetic. Try abacus separately if it appeals. It does not replace understanding division, algebraic identities, or approximation error.
 
 ### 2.2 Singapore: number bonds and part–whole relationships
 
@@ -113,7 +113,7 @@ A number bond means seeing a quantity as decomposable: `8 = 2 + 6`, `10 = 8 + 2`
 
 **What to borrow:** deliberately choose a decomposition that creates an easy intermediate number. This scales from making ten to making a thousand.
 
-**Limit:** this source documents a teaching practice. It does not prove that “Singapore math” is universally the best mental-calculation system for adults.
+**Limit:** this source documents a teaching practice. It does not prove that “Singapore math” is universally the best mental-calculation system.
 
 ### 2.3 The Netherlands: meaningful models and flexible jumps
 
@@ -156,7 +156,7 @@ A study of university students from Chinese and Canadian educational/cultural ba
 | Near-base algebra                                   | Structured multiplication and squares           | A branded shortcut is a universal algorithm              |
 | Flexible strategy comparison                        | Selecting the lowest-burden route               | More methods are always better                           |
 
-These are recommendations derived from the mathematics and your goal, not a tested ranking of national systems.
+These are recommendations derived from the mathematics, not a tested ranking of national systems.
 
 ---
 
@@ -241,7 +241,7 @@ Spend a brief moment recognizing structure. Do not spend longer searching for an
 - Squares from 1² to 30², preferably derived first and then recalled through use.
 - Cubes from 1³ to 10³ if cube roots interest you.
 - Multiples of 25, 50, 125, and 250.
-- Powers of two through 1024 if they occur often in your work.
+- Powers of two through 1024 if they occur often.
 - Familiar benchmarks such as `√2 ≈ 1.414`, `√3 ≈ 1.732`, `√5 ≈ 2.236`.
 
 Do not postpone useful calculation until you have memorized all of this. Add facts when they repeatedly remove a bottleneck.
@@ -740,7 +740,7 @@ For positive x, the new estimate is never below the root. When the current estim
 - `10/(19/6) = 60/19 ≈ 3.157895`.
 - Average again: **3.162281**.
 
-The true value is about 3.162278. The second refinement is excellent, but the intermediate division may be more work than your application needs.
+The true value is about 3.162278. The second refinement is excellent, but the intermediate division may be more work than the application needs.
 
 **Key insight:** the near-square correction is already one Newton step starting from a:
 
@@ -907,7 +907,7 @@ flowchart LR
 
 ---
 
-## 11. A diagnostic and eight-week rebuilding plan
+## 11. A diagnostic and eight-week practice plan
 
 The schedule below is a practical proposal, not a research-validated eight-week guarantee. Move faster through material you already know and repeat weeks where the foundations remain effortful.
 
@@ -1009,7 +1009,7 @@ flowchart TD
     H --> I
 ```
 
-### 11.7 Avoid rebuilding the same forgetting cycle
+### 11.7 Avoid repeating the same forgetting cycle
 
 After the eight weeks, keep two or three short mixed sessions per week as a starting maintenance habit. Adjust based on delayed performance. Use ordinary calculations as prompts: shopping totals, unit prices, time differences, percentages, and rough technical estimates.
 
@@ -1021,7 +1021,7 @@ Use a calculator for consequential financial, engineering, or safety-related res
 
 These are original instructional exercises, not a standardized test. For each one: estimate, choose a method, calculate, then check. Do not read the method labels in the answer key until you have chosen your own route.
 
-### Set A: rebuild control
+### Set A: control
 
 1. 398 + 247
 2. 764 + 189
@@ -1187,7 +1187,7 @@ Supports spacing over massing; reports inconclusive testing-versus-restudy evide
 
 [What Works Clearinghouse study review](https://ies.ed.gov/ncee/wwc/Study/88770)
 
-The paper abstract reports 61% versus 38% on the delayed test, d = 0.83. The Clearinghouse presents more detailed sample-specific results and rates the study as meeting its standards without reservations. Neither establishes the exact effect for adult mental arithmetic.
+The paper abstract reports 61% versus 38% on the delayed test, d = 0.83. The Clearinghouse presents more detailed sample-specific results and rates the study as meeting its standards without reservations. Neither establishes the exact effect for mental arithmetic.
 
 **[S3] Matlen and colleagues (2026).** _Systematic Replication Study of Interleaved Math Practice._ Proceedings of the Annual Meeting of the Cognitive Science Society, volume 48.
 
@@ -1219,7 +1219,7 @@ Three-year randomized trial beginning with 204 children, with equal additional i
 
 [Journal record](https://link.springer.com/article/10.1007/s12144-021-01968-1)
 
-Randomized comparison involving 343 vocational-school/college learners and 52 hours of training. Reported transfer was limited rather than pervasive. This is more age-adjacent to adult learning than the child trial, but still does not establish the best route for a returning adult learner.
+Randomized comparison involving 343 vocational-school/college learners and 52 hours of training. Reported transfer was limited rather than pervasive. Unlike the child trial, it involved older learners, but it still does not establish the best route for learning mental arithmetic.
 
 **[S12] Campbell and Xue (2001).** _Cognitive arithmetic across cultures._ Journal of Experimental Psychology: General, 130(2), 299–315.
 
@@ -1263,7 +1263,7 @@ Supports the numerical-analysis method. The square-root error identities and men
 
 ---
 
-## Your first session
+## First session
 
 1. Try the diagnostic without studying the worked examples first.
 2. Pick the two weakest categories, not the two most entertaining tricks.

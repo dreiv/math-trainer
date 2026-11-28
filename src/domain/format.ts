@@ -26,3 +26,11 @@ export function formatMs(ms: number): string {
   const seconds = String(totalSeconds % 60).padStart(2, '0')
   return `${minutes}:${seconds}`
 }
+
+/** Running clock: "00:07.3" (minutes, seconds, tenths). */
+export function formatClock(ms: number): string {
+  const tenths = Math.floor(Math.max(0, ms) / 100)
+  const minutes = String(Math.floor(tenths / 600)).padStart(2, '0')
+  const seconds = String(Math.floor((tenths % 600) / 10)).padStart(2, '0')
+  return `${minutes}:${seconds}.${tenths % 10}`
+}

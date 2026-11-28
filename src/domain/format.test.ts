@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAnswer, formatMs, formatNumber } from './format'
+import { formatAnswer, formatClock, formatMs, formatNumber } from './format'
 import type { Answer } from './types'
 
 describe('formatNumber', () => {
@@ -50,5 +50,14 @@ describe('formatMs', () => {
 
   it('treats negative input as zero', () => {
     expect(formatMs(-5)).toBe('0.0 s')
+  })
+})
+
+describe('formatClock', () => {
+  it('shows minutes, seconds and tenths', () => {
+    expect(formatClock(0)).toBe('00:00.0')
+    expect(formatClock(7345)).toBe('00:07.3')
+    expect(formatClock(65_000)).toBe('01:05.0')
+    expect(formatClock(-5)).toBe('00:00.0')
   })
 })

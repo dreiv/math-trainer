@@ -242,3 +242,12 @@ export type Family = Technique['family']
 
 /** Difficulty level, 1 (easiest) to 5. */
 export type Level = 1 | 2 | 3 | 4 | 5
+
+export const FAMILY_LABELS: Record<Family, string> = {
+  add: 'Addition',
+  sub: 'Subtraction',
+  mul: 'Multiplication',
+  div: 'Division',
+  pct: 'Percent',
+  root: 'Roots',
+}

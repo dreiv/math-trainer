@@ -47,13 +47,27 @@ export const SettingsSchema = v.object({
   showHints: v.boolean(),
 })
 
-/** Spaced-repetition cards are validated more strictly in stage 05. */
+export const SerializedCardSchema = v.object({
+  due: v.pipe(v.string(), v.isoTimestamp()),
+  stability: v.number(),
+  difficulty: v.number(),
+  scheduled_days: v.number(),
+  learning_steps: v.number(),
+  reps: v.number(),
+  lapses: v.number(),
+  state: v.picklist([0, 1, 2, 3]),
+  last_review: v.optional(v.pipe(v.string(), v.isoTimestamp())),
+})
+
+/** `optional` makes Valibot type the keys as optional: a technique without a card is simply absent. */
+export const CardsSchema = v.record(TechniqueIdSchema, v.optional(SerializedCardSchema))
+
 export const ExportFileSchema = v.object({
   app: v.literal('math-trainer'),
   version: v.literal(1),
   exportedAt: v.string(),
   sessions: v.array(SessionSchema),
-  cards: v.record(v.string(), v.unknown()),
+  cards: CardsSchema,
 })
 
 export type ExportFile = v.InferOutput<typeof ExportFileSchema>

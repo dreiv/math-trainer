@@ -1,7 +1,13 @@
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
-import { AttemptSchema, ExportFileSchema, SessionSchema, SettingsSchema } from './schemas'
-import type { Attempt, Session, Settings } from './types'
+import {
+  AttemptSchema,
+  CardsSchema,
+  ExportFileSchema,
+  SessionSchema,
+  SettingsSchema,
+} from './schemas'
+import type { Attempt, Cards, Session, Settings } from './types'
 
 const attemptJson = {
   problemId: '42-0',
@@ -133,5 +139,54 @@ describe('ExportFileSchema', () => {
       { ...exportJson, cards: 'none' },
     ]
     for (const sample of bad) expect(v.safeParse(ExportFileSchema, sample).success).toBe(false)
+  })
+})
+
+describe('CardsSchema', () => {
+  const card = {
+    due: '2026-11-27T10:10:00.000Z',
+    stability: 2.3,
+    difficulty: 6.4,
+    scheduled_days: 0,
+    learning_steps: 1,
+    reps: 1,
+    lapses: 0,
+    state: 1,
+    last_review: '2026-11-27T10:00:00.000Z',
+  }
+
+  it('accepts cards for some techniques and its output matches the Cards type', () => {
+    const parsed: Cards = v.parse(CardsSchema, {
+      'mul.midpoint': card,
+      'add.transfer': { ...card, last_review: undefined },
+    })
+    expect(parsed['mul.midpoint']).toEqual(card)
+    expect(parsed['root.newton']).toBeUndefined()
+    expect(v.safeParse(CardsSchema, {}).success).toBe(true)
+  })
+
+  it('rejects an unknown technique, a bad date, a bad state or a missing field', () => {
+    const { reps: _reps, ...missing } = card
+    const bad = [
+      { 'nope.nope': card },
+      { 'mul.midpoint': { ...card, due: 'tomorrow' } },
+      { 'mul.midpoint': { ...card, state: 4 } },
+      { 'mul.midpoint': missing },
+    ]
+    for (const sample of bad) expect(v.safeParse(CardsSchema, sample).success).toBe(false)
+  })
+
+  it('is what an export file holds', () => {
+    const file = {
+      app: 'math-trainer',
+      version: 1,
+      exportedAt: card.due,
+      sessions: [],
+      cards: { 'mul.midpoint': card },
+    }
+    expect(v.safeParse(ExportFileSchema, file).success).toBe(true)
+    expect(
+      v.safeParse(ExportFileSchema, { ...file, cards: { 'mul.midpoint': { due: 1 } } }).success,
+    ).toBe(false)
   })
 })

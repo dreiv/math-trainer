@@ -55,3 +55,19 @@ export interface Settings {
   focus: TechniqueId | Family | null
   showHints: boolean // show the technique title while asking
 }
+
+/** A ts-fsrs card with its dates as ISO strings, so it survives JSON. */
+export interface SerializedCard {
+  due: string
+  stability: number
+  difficulty: number
+  scheduled_days: number
+  learning_steps: number
+  reps: number
+  lapses: number
+  state: 0 | 1 | 2 | 3 // ts-fsrs State: New, Learning, Review, Relearning
+  last_review?: string
+}
+
+/** One card per technique; a technique with no card yet is new. */
+export type Cards = Partial<Record<TechniqueId, SerializedCard>>

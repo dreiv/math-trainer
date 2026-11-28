@@ -1,16 +1,59 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { Moon, Sun } from '@lucide/vue'
+import { useDark, useTitle, useToggle } from '@vueuse/core'
+import { useTemplateRef, watch } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import AppButton from '@/components/AppButton.vue'
+
+const APP_TITLE = 'Math Trainer'
+
+const route = useRoute()
+const isDark = useDark()
+const toggleDark = useToggle(isDark)
+const main = useTemplateRef<HTMLElement>('main')
+
+const title = useTitle()
+watch(
+  () => route.meta.title,
+  (page) => {
+    title.value = page ? `${page} · ${APP_TITLE}` : APP_TITLE
+  },
+  { immediate: true },
+)
+
+const NAV_LINK =
+  'rounded px-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 aria-[current=page]:font-semibold aria-[current=page]:underline dark:focus-visible:outline-indigo-400'
 </script>
 
 <template>
   <div class="min-h-dvh bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <button
+      type="button"
+      class="sr-only rounded-lg bg-indigo-600 px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+      @click="main?.focus()"
+    >
+      Skip to content
+    </button>
     <header class="border-b border-slate-200 dark:border-slate-800">
       <nav class="mx-auto flex max-w-3xl items-center gap-6 px-4 py-3" aria-label="Main">
-        <RouterLink class="font-semibold" :to="{ name: 'home' }">Math Trainer</RouterLink>
-        <RouterLink :to="{ name: 'history' }">History</RouterLink>
+        <RouterLink :class="[NAV_LINK, 'font-semibold']" :to="{ name: 'home' }">
+          {{ APP_TITLE }}
+        </RouterLink>
+        <RouterLink :class="NAV_LINK" :to="{ name: 'history' }">History</RouterLink>
+        <AppButton
+          class="ml-auto"
+          variant="ghost"
+          size="sm"
+          :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
+          data-testid="theme-toggle"
+          @click="toggleDark()"
+        >
+          <Sun v-if="isDark" class="size-5" aria-hidden="true" />
+          <Moon v-else class="size-5" aria-hidden="true" />
+        </AppButton>
       </nav>
     </header>
-    <main class="mx-auto max-w-3xl px-4 py-8">
+    <main ref="main" tabindex="-1" class="mx-auto max-w-3xl px-4 py-8 focus:outline-none">
       <RouterView />
     </main>
   </div>

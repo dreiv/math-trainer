@@ -32,7 +32,7 @@ describe('TECHNIQUES', () => {
     }
   })
 
-  it('keeps guide section strings exactly as in the spec', () => {
+  it('points every technique at its section of the guide', () => {
     const byId = new Map<string, string>(TECHNIQUES.map((t) => [t.id, t.guideSection]))
     expect(byId.get('add.place-value')).toBe('5.1 Place-value decomposition')
     expect(byId.get('root.newton')).toBe("9.5 Newton's refinement")

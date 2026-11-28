@@ -85,7 +85,10 @@ function positiveInt(digits: string): number | null {
  * (radicand 1).
  */
 export function parseGiven(raw: string, kind: 'number' | 'radical'): Given | { error: 'invalid' } {
-  const text = raw.trim().replace(/\u2212/g, '-').replace(/,/g, '.')
+  const text = raw
+    .trim()
+    .replace(/\u2212/g, '-')
+    .replace(/,/g, '.')
   if (text === '') return null
   const invalid = { error: 'invalid' } as const
 
