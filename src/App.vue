@@ -45,6 +45,7 @@ const NAV_LINK =
           {{ APP_TITLE }}
         </RouterLink>
         <RouterLink :class="NAV_LINK" :to="{ name: 'history' }">History</RouterLink>
+        <RouterLink :class="NAV_LINK" :to="{ name: 'guide' }">Guide</RouterLink>
         <AppButton
           class="ml-auto"
           variant="ghost"

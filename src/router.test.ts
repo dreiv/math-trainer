@@ -6,7 +6,9 @@ const title = (name: string) => router.getRoutes().find((r) => r.name === name)?
 describe('router', () => {
   it('registers every top-level route', () => {
     const names = router.getRoutes().map((route) => route.name)
-    expect(names).toEqual(expect.arrayContaining(['home', 'session', 'results', 'history']))
+    expect(names).toEqual(
+      expect.arrayContaining(['home', 'session', 'results', 'history', 'guide']),
+    )
   })
 
   it('gives every page except home a title', () => {
@@ -14,6 +16,7 @@ describe('router', () => {
     expect(title('session')).toBe('Practice')
     expect(title('results')).toBe('Results')
     expect(title('history')).toBe('History')
+    expect(title('guide')).toBe('Guide')
   })
 
   it('sends an unknown path to Home', async () => {

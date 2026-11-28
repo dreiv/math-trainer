@@ -10,12 +10,31 @@
 @layer components {
   .guide-prose {
     @apply space-y-3 text-sm leading-relaxed;
+    overflow-wrap: break-word;
+  }
+  .guide-prose pre {
+    @apply overflow-x-auto rounded bg-slate-100 p-3 dark:bg-slate-800;
+  }
+  .guide-prose pre code {
+    @apply bg-transparent p-0;
   }
   .guide-prose ul {
     @apply list-disc space-y-1 pl-5;
   }
   .guide-prose ol {
     @apply list-decimal space-y-1 pl-5;
+  }
+  .guide-prose h3 {
+    @apply pt-2 text-base font-semibold;
+  }
+  .guide-prose h4 {
+    @apply font-semibold;
+  }
+  .guide-prose a {
+    @apply underline;
+  }
+  .guide-prose hr {
+    @apply border-slate-200 dark:border-slate-800;
   }
   .guide-prose code {
     @apply rounded bg-slate-100 px-1 py-0.5 text-[0.9em] dark:bg-slate-800;

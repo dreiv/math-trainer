@@ -29,6 +29,12 @@ export const router = createRouter({
       meta: { title: 'History' },
       component: () => import('./views/HistoryView.vue'),
     },
+    {
+      path: '/guide',
+      name: 'guide',
+      meta: { title: 'Guide' },
+      component: () => import('./views/GuideView.vue'),
+    },
     { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
   ],
 })

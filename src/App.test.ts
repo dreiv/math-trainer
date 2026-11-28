@@ -15,6 +15,7 @@ async function setup(path = '/') {
     routes: [
       { path: '/', name: 'home', component: Stub },
       { path: '/history', name: 'history', meta: { title: 'History' }, component: Stub },
+      { path: '/guide', name: 'guide', meta: { title: 'Guide' }, component: Stub },
     ],
   })
   await router.push(path)
@@ -78,6 +79,13 @@ describe('App', () => {
     const { wrapper } = await setup('/history')
     const link = wrapper.findAll('nav a').find((a) => a.text() === 'History')
     expect(link?.attributes('aria-current')).toBe('page')
+  })
+
+  it('links to the guide from the main nav', async () => {
+    const { wrapper } = await setup('/guide')
+    const link = wrapper.findAll('nav a').find((a) => a.text() === 'Guide')
+    expect(link?.attributes('aria-current')).toBe('page')
+    expect(document.title).toBe('Guide · Math Trainer')
   })
 
   it('shows a dismissible banner when the browser storage fails', async () => {
