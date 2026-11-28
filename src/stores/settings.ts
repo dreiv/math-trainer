@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS: Settings = {
   level: 1,
   mode: 'mixed',
   focus: null,
-  showHints: false,
+  showTechnique: false,
 }
 
 export const useSettingsStore = defineStore('settings', () => {

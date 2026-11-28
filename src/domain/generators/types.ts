@@ -3,7 +3,7 @@ import type { Rng } from '../rng'
 import type { Problem } from '../types'
 
 /** Everything a generator may use. `rng` is stateful: each draw advances it. */
-export interface GeneratorContext {
+interface GeneratorContext {
   rng: Rng
   level: Level
   /** When true the technique's shortcut should be inconvenient; the problem sets `shortcutFits: false`. */

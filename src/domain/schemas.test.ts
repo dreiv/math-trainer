@@ -41,7 +41,7 @@ const settingsJson = {
   level: 1,
   mode: 'mixed',
   focus: null,
-  showHints: false,
+  showTechnique: false,
 }
 
 describe('AttemptSchema', () => {
@@ -106,13 +106,26 @@ describe('SettingsSchema', () => {
     expect(parsed).toEqual(settingsJson)
   })
 
+  it('reads settings saved under the old showHints name', () => {
+    const legacy = { questionCount: 10, level: 1, mode: 'mixed', focus: null }
+    const parsed: Settings = v.parse(SettingsSchema, { ...legacy, showHints: true })
+    expect(parsed).toEqual({ ...legacy, showTechnique: true })
+    expect(v.safeParse(SettingsSchema, { ...legacy, showHints: 'yes' }).success).toBe(false)
+  })
+
+  it('prefers showTechnique when both names are present', () => {
+    const both = { ...settingsJson, showTechnique: true, showHints: false }
+    const parsed = v.parse(SettingsSchema, both)
+    expect(parsed.showTechnique).toBe(true)
+  })
+
   it('rejects invalid settings', () => {
     const bad = [
       { ...settingsJson, questionCount: 7 },
       { ...settingsJson, level: 0 },
       { ...settingsJson, level: 6 },
       { ...settingsJson, mode: 'sprint' },
-      { ...settingsJson, showHints: 'yes' },
+      { ...settingsJson, showTechnique: 'yes' },
     ]
     for (const sample of bad) expect(v.safeParse(SettingsSchema, sample).success).toBe(false)
   })

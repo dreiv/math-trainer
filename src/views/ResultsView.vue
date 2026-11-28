@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Check, EqualApproximately, History, RotateCcw, X } from '@lucide/vue'
+import { History, RotateCcw } from '@lucide/vue'
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import AttemptsTable from '@/components/AttemptsTable.vue'
 import TechniqueBreakdown from '@/components/TechniqueBreakdown.vue'
+import { levelAdvice, type LevelAdvice } from '@/domain/advice'
 import { techniqueStats, weakest } from '@/domain/breakdown'
 import { formatMs } from '@/domain/format'
-import { levelHint, sessionScore } from '@/domain/grading'
-import { settingsFromSession, toLevel } from '@/domain/sessionPlan'
-import type { Grade } from '@/domain/types'
+import { sessionScore } from '@/domain/grading'
+import { MODE_LABELS } from '@/domain/labels'
+import { settingsFromSession } from '@/domain/sessionPlan'
 import { useHistoryStore } from '@/stores/history'
 import { useSessionStore } from '@/stores/session'
 import { useSettingsStore } from '@/stores/settings'
@@ -26,24 +28,24 @@ const stats = computed(() => techniqueStats(attempts.value))
 const diagnostic = computed(() => session.value?.mode === 'diagnostic')
 const toPractise = computed(() => weakest(stats.value, 3).filter((s) => s.rightPercent < 100))
 
+function adviceText(advice: LevelAdvice): string {
+  switch (advice.kind) {
+    case 'raise':
+      return `Strong session. Try level ${advice.level} next.`
+    case 'lower':
+      return `That was hard. Consider level ${advice.level}, or stay and review the methods below.`
+    case 'top':
+      return 'You are at the top level. Keep it sharp.'
+    case 'stay':
+      return `Stay at level ${advice.level} until you reach about 90% over at least 8 problems.`
+  }
+}
+
 const hint = computed(() => {
   const s = session.value
   if (!s || diagnostic.value || score.value.total === 0) return null
-  const level = toLevel(s.level)
-  const result = levelHint(score.value.percent, score.value.total, level)
-  if (result.action === 'raise') return `Strong session. Try level ${result.level} next.`
-  if (result.action === 'lower') {
-    return `That was hard. Consider level ${result.level}, or stay and review the methods below.`
-  }
-  if (level === 5 && score.value.percent >= 90) return 'You are at the top level. Keep it sharp.'
-  return `Stay at level ${level} until you reach about 90% over at least 8 problems.`
+  return adviceText(levelAdvice(score.value.percent, score.value.total, s.level))
 })
-
-const GRADES: Record<Grade, { label: string; icon: typeof Check; tone: string }> = {
-  right: { label: 'Right', icon: Check, tone: 'text-emerald-800 dark:text-emerald-300' },
-  close: { label: 'Close', icon: EqualApproximately, tone: 'text-amber-800 dark:text-amber-300' },
-  wrong: { label: 'Wrong', icon: X, tone: 'text-red-800 dark:text-red-300' },
-}
 
 const medianText = computed(() =>
   score.value.rightCount === 0 ? '–' : formatMs(score.value.medianMsRight),
@@ -63,7 +65,7 @@ function practiceAgain(): void {
       <h1 id="results-title" class="text-2xl font-semibold">Results</h1>
       <p class="text-sm text-slate-600 dark:text-slate-400">
         {{ new Date(session.startedAt).toLocaleString() }} ·
-        {{ { mixed: 'Mixed', focus: 'Focus', diagnostic: 'Diagnostic' }[session.mode] }}
+        {{ MODE_LABELS[session.mode] }}
         <template v-if="!diagnostic"> · level {{ session.level }}</template>
         <template v-if="session.finishedAt === null"> · unfinished</template>
       </p>
@@ -123,52 +125,7 @@ function practiceAgain(): void {
 
       <section aria-labelledby="attempts-title">
         <h2 id="attempts-title" class="mb-2 text-lg font-semibold">Your answers</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm" data-testid="attempts">
-            <caption class="sr-only">
-              Every problem of this session
-            </caption>
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800">
-                <th scope="col" class="py-2 pr-4 font-medium">Problem</th>
-                <th scope="col" class="py-2 pr-4 font-medium">Your answer</th>
-                <th scope="col" class="py-2 pr-4 font-medium">Correct</th>
-                <th scope="col" class="py-2 pr-4 text-right font-medium">Time</th>
-                <th scope="col" class="py-2 font-medium">Grade</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="attempt in attempts"
-                :key="attempt.problemId"
-                class="border-b border-slate-100 dark:border-slate-900"
-              >
-                <th scope="row" class="py-2 pr-4 font-normal tabular-nums">{{ attempt.prompt }}</th>
-                <td class="py-2 pr-4 tabular-nums">{{ attempt.givenText ?? 'skipped' }}</td>
-                <td class="py-2 pr-4 tabular-nums">{{ attempt.correctText }}</td>
-                <td class="py-2 pr-4 text-right tabular-nums">{{ formatMs(attempt.timeMs) }}</td>
-                <td class="py-2">
-                  <span
-                    :class="[
-                      'inline-flex items-center gap-1 font-medium',
-                      GRADES[attempt.grade].tone,
-                    ]"
-                  >
-                    <component :is="GRADES[attempt.grade].icon" class="size-4" aria-hidden="true" />
-                    {{ GRADES[attempt.grade].label }}
-                  </span>
-                  <span
-                    v-if="attempt.autoGrade !== null && attempt.autoGrade !== attempt.grade"
-                    class="ml-2 text-xs text-slate-600 dark:text-slate-400"
-                    data-testid="overridden"
-                  >
-                    overridden (auto: {{ GRADES[attempt.autoGrade].label }})
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <AttemptsTable :attempts="attempts" />
       </section>
     </template>
 

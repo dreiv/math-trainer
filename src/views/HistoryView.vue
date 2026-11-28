@@ -2,30 +2,33 @@
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, defineAsyncComponent } from 'vue'
 import { RouterLink } from 'vue-router'
+import ChartUnavailable from '@/components/ChartUnavailable.vue'
 import HistoryDataTools from '@/components/HistoryDataTools.vue'
 import HistorySessionList from '@/components/HistorySessionList.vue'
 import HistoryTechniques from '@/components/HistoryTechniques.vue'
 import { techniqueStats } from '@/domain/breakdown'
 import { sessionScore } from '@/domain/grading'
+import type { Session } from '@/domain/types'
 import { useCardsStore } from '@/stores/cards'
 import { useHistoryStore } from '@/stores/history'
 
-const ScoreChart = defineAsyncComponent(() => import('@/components/ScoreChart.vue'))
+const ScoreChart = defineAsyncComponent({
+  loader: () => import('@/components/ScoreChart.vue'),
+  errorComponent: ChartUnavailable,
+})
 
 const CHART_SESSIONS = 30
 const history = useHistoryStore()
 const cards = useCardsStore()
 
-const newestFirst = computed(() =>
-  // oxlint-disable-next-line unicorn/no-array-sort
-  [...history.sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
-)
+const byStart = (a: Session, b: Session): number => a.startedAt.localeCompare(b.startedAt)
+
+const newestFirst = computed(() => history.sessions.toSorted((a, b) => byStart(b, a)))
 /** Oldest to newest, so the chart reads left to right. */
 const chartPoints = computed(() =>
   history.sessions
     .filter((s) => s.attempts.length > 0)
-    // oxlint-disable-next-line unicorn/no-array-sort
-    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+    .toSorted(byStart)
     .slice(-CHART_SESSIONS)
     .map((s) => ({
       label: new Date(s.startedAt).toLocaleDateString(),

@@ -12,12 +12,10 @@ const MAX_RETRIES = 5
 
 type PlanEntry = Session['plan'][number]
 
-export interface BuiltPlan {
+interface BuiltPlan {
   plan: PlanEntry[]
   problems: Problem[]
 }
-
-export const toLevel = (n: number): Level => Math.min(5, Math.max(1, Math.round(n))) as Level
 
 const minLevel = (id: TechniqueId): number => TECHNIQUES.find((t) => t.id === id)?.minLevel ?? 1
 
@@ -42,7 +40,7 @@ function uniqueProblem(
   return { entry, problem }
 }
 
-export interface PlanInput {
+interface PlanInput {
   settings: Settings
   cards: Cards
   seed: number
@@ -94,8 +92,7 @@ export function buildPlan({ settings, cards, seed, now }: PlanInput): BuiltPlan 
 /** Regenerates the problems of a stored session from its plan (identical on every call). */
 export function buildProblems(session: Pick<Session, 'mode' | 'level' | 'plan'>): Problem[] {
   if (session.mode === 'diagnostic') return [...DIAGNOSTIC]
-  const level = toLevel(session.level)
-  return session.plan.map((entry, index) => buildProblem(entry, index, level))
+  return session.plan.map((entry, index) => buildProblem(entry, index, session.level))
 }
 
 export function makeSession(input: {
@@ -128,7 +125,7 @@ export function settingsFromSession(session: Session, base: Settings): Settings 
   return {
     ...base,
     mode: session.mode,
-    level: toLevel(session.level),
+    level: session.level,
     focus: session.focus,
     questionCount: count ?? base.questionCount,
   }

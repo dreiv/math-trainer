@@ -38,9 +38,7 @@ export function techniqueStats(attempts: readonly AttemptLike[]): TechniqueStats
 
 /** The `count` techniques with the lowest right %, ties broken by more attempts, then by title. */
 export function weakest(stats: readonly TechniqueStats[], count: number): TechniqueStats[] {
-  // toSorted() needs lib ES2023; sort() is safe here because the array is copied first.
-  // oxlint-disable-next-line unicorn/no-array-sort
-  const sorted = [...stats].sort(
+  const sorted = stats.toSorted(
     (a, b) =>
       a.rightPercent - b.rightPercent || b.attempts - a.attempts || a.title.localeCompare(b.title),
   )

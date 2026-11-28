@@ -5,7 +5,14 @@ import { useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import OptionGroup from '@/components/OptionGroup.vue'
 import SwitchField from '@/components/SwitchField.vue'
-import { FAMILY_LABELS, TECHNIQUES, type Family, type TechniqueId } from '@/domain/techniques'
+import { MODE_LABELS } from '@/domain/labels'
+import {
+  FAMILIES,
+  FAMILY_LABELS,
+  TECHNIQUES,
+  type Family,
+  type TechniqueId,
+} from '@/domain/techniques'
 import { useCardsStore } from '@/stores/cards'
 import { useSessionStore } from '@/stores/session'
 import { useSettingsStore } from '@/stores/settings'
@@ -17,14 +24,17 @@ const sessionStore = useSessionStore()
 const settings = computed(() => store.settings)
 
 const MODES = [
-  { value: 'mixed', label: 'Mixed' },
-  { value: 'focus', label: 'Focus' },
-  { value: 'diagnostic', label: 'Diagnostic' },
+  { value: 'mixed', label: MODE_LABELS.mixed },
+  { value: 'focus', label: MODE_LABELS.focus },
+  { value: 'diagnostic', label: MODE_LABELS.diagnostic },
 ] as const
 const LEVELS = [1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))
 const COUNTS = [5, 10, 20].map((n) => ({ value: n, label: String(n) }))
-const FAMILIES = Object.keys(FAMILY_LABELS) as Family[]
-const MODE_LABEL = { mixed: 'Mixed', focus: 'Focus', diagnostic: 'Diagnostic' }
+const FOCUS_GROUPS = FAMILIES.map((family) => ({
+  family,
+  label: FAMILY_LABELS[family],
+  techniques: TECHNIQUES.filter((t) => t.family === family),
+}))
 
 const focus = computed<TechniqueId | Family>({
   get: () => settings.value.focus ?? 'add',
@@ -75,7 +85,7 @@ function onResume(): void {
     >
       <h2 id="resume-title" class="font-semibold">Session in progress</h2>
       <p class="mt-1 text-sm text-slate-700 dark:text-slate-300">
-        {{ MODE_LABEL[open.mode] }} · {{ open.attempts.length }} of {{ open.plan.length }} answered
+        {{ MODE_LABELS[open.mode] }} · {{ open.attempts.length }} of {{ open.plan.length }} answered
       </p>
       <AppButton class="mt-3" variant="secondary" @click="onResume">
         <RotateCcw class="size-4" aria-hidden="true" />
@@ -93,13 +103,9 @@ function onResume(): void {
           v-model="focus"
           class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:border-slate-600 dark:bg-slate-900"
         >
-          <optgroup v-for="family in FAMILIES" :key="family" :label="FAMILY_LABELS[family]">
-            <option :value="family">All {{ FAMILY_LABELS[family].toLowerCase() }}</option>
-            <option
-              v-for="technique in TECHNIQUES.filter((t) => t.family === family)"
-              :key="technique.id"
-              :value="technique.id"
-            >
+          <optgroup v-for="group in FOCUS_GROUPS" :key="group.family" :label="group.label">
+            <option :value="group.family">All {{ group.label.toLowerCase() }}</option>
+            <option v-for="technique in group.techniques" :key="technique.id" :value="technique.id">
               {{ technique.title }}
             </option>
           </optgroup>
@@ -115,7 +121,7 @@ function onResume(): void {
       </p>
 
       <SwitchField
-        v-model="store.settings.showHints"
+        v-model="store.settings.showTechnique"
         label="Show the technique"
         description="Display the name of the strategy while you answer."
       />

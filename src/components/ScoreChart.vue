@@ -16,7 +16,7 @@ import { Line } from 'vue-chartjs'
 
 ChartJS.register(LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Filler)
 
-export interface ScorePoint {
+interface ScorePoint {
   label: string
   percent: number
 }

@@ -4,6 +4,8 @@ export type { Family, Level, TechniqueId }
 
 export type Grade = 'right' | 'close' | 'wrong'
 
+export type Mode = 'mixed' | 'focus' | 'diagnostic'
+
 export type Answer =
   | { kind: 'number'; value: number; precision: number; mode: 'exact' | 'estimate' }
   | { kind: 'radical'; coeff: number; radicand: number } // coeff√radicand, e.g. 6√2
@@ -25,7 +27,7 @@ export interface Attempt {
   problemId: string
   techniqueId: TechniqueId
   family: Family
-  level: number
+  level: Level
   prompt: string
   correctText: string // formatted answer, e.g. "2496" or "6√2"
   givenText: string | null // what the user typed, raw
@@ -39,8 +41,8 @@ export interface Attempt {
 export interface Session {
   id: string // crypto.randomUUID()
   startedAt: string // ISO
-  mode: 'mixed' | 'focus' | 'diagnostic'
-  level: number // 1–5, ignored for diagnostic
+  mode: Mode
+  level: Level // ignored for diagnostic
   focus: TechniqueId | Family | null
   seed: number
   plan: { techniqueId: TechniqueId; seed: number }[] // one entry per question, fixed at start
@@ -51,9 +53,9 @@ export interface Session {
 export interface Settings {
   questionCount: 5 | 10 | 20
   level: Level
-  mode: 'mixed' | 'focus' | 'diagnostic'
+  mode: Mode
   focus: TechniqueId | Family | null
-  showHints: boolean // show the technique title while asking
+  showTechnique: boolean // show the technique title while asking
 }
 
 /** A ts-fsrs card with its dates as ISO strings, so it survives JSON. */

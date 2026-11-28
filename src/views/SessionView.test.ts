@@ -9,7 +9,7 @@ import { useSettingsStore } from '@/stores/settings'
 import SessionView from './SessionView.vue'
 
 const Stub = { template: '<div />' }
-const BASE: Settings = { questionCount: 5, level: 1, mode: 'mixed', focus: null, showHints: false }
+const BASE: Settings = { questionCount: 5, level: 1, mode: 'mixed', focus: null, showTechnique: false }
 
 async function setup(patch: Partial<Settings> = {}, begin = true) {
   const pinia = createPinia()
@@ -72,13 +72,13 @@ describe('SessionView', () => {
     expect(wrapper.find('#answer').exists()).toBe(false)
   })
 
-  it('shows the technique title only when hints are on', async () => {
+  it('shows the technique title only when the setting is on', async () => {
     const off = await setup()
     expect(off.wrapper.find('[data-testid="hint"]').exists()).toBe(false)
     off.wrapper.unmount()
     const pinia = createPinia()
     setActivePinia(pinia)
-    useSettingsStore().settings.showHints = true
+    useSettingsStore().settings.showTechnique = true
     useSessionStore().start(BASE, { seed: 77 })
     const router = createRouter({
       history: createMemoryHistory(),

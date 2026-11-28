@@ -56,7 +56,7 @@ describe('settings store', () => {
       level: 1,
       mode: 'mixed',
       focus: null,
-      showHints: false,
+      showTechnique: false,
     })
     expect(stored(STORAGE_KEYS.settings)).toEqual(DEFAULT_SETTINGS)
   })
@@ -70,6 +70,21 @@ describe('settings store', () => {
     expect(stored(STORAGE_KEYS.settings)).toMatchObject({ level: 3, mode: 'focus', focus: 'mul' })
     reload()
     expect(useSettingsStore().settings).toMatchObject({ level: 3, mode: 'focus', focus: 'mul' })
+  })
+
+  it('keeps a value saved under the old showHints name', () => {
+    localStorage.setItem(
+      STORAGE_KEYS.settings,
+      JSON.stringify({ questionCount: 5, level: 3, mode: 'mixed', focus: null, showHints: true }),
+    )
+    expect(useSettingsStore().settings).toEqual({
+      questionCount: 5,
+      level: 3,
+      mode: 'mixed',
+      focus: null,
+      showTechnique: true,
+    })
+    expect(corruptKeys()).toHaveLength(0)
   })
 
   it('reset restores the defaults', async () => {

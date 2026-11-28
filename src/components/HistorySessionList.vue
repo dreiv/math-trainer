@@ -4,14 +4,13 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { formatMs } from '@/domain/format'
 import { sessionScore } from '@/domain/grading'
+import { MODE_LABELS } from '@/domain/labels'
 import type { Session } from '@/domain/types'
 import AppButton from './AppButton.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 
 defineProps<{ sessions: readonly Session[] }>()
 const emit = defineEmits<{ remove: [id: string] }>()
-
-const MODES = { mixed: 'Mixed', focus: 'Focus', diagnostic: 'Diagnostic' } as const
 
 const pendingId = ref<string | null>(null)
 const dialogOpen = ref(false)
@@ -41,7 +40,7 @@ function meanMs(session: Session): number {
       >
         <span class="w-48 tabular-nums">{{ new Date(s.startedAt).toLocaleString() }}</span>
         <span>
-          {{ MODES[s.mode]
+          {{ MODE_LABELS[s.mode]
           }}<template v-if="s.mode !== 'diagnostic'"> · level {{ s.level }}</template>
         </span>
         <span class="font-medium tabular-nums">{{ sessionScore(s.attempts).percent }} %</span>

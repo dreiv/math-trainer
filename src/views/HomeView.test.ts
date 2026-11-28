@@ -96,7 +96,7 @@ describe('HomeView', () => {
   it('offers Resume for an open session and goes back to it', async () => {
     const { wrapper, router } = setup()
     useSessionStore().start(
-      { questionCount: 5, level: 1, mode: 'mixed', focus: null, showHints: false },
+      { questionCount: 5, level: 1, mode: 'mixed', focus: null, showTechnique: false },
       { seed: 5 },
     )
     await router.push('/')

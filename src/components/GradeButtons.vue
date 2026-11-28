@@ -2,6 +2,7 @@
 import { Check, EqualApproximately, X } from '@lucide/vue'
 import { ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
 import { computed } from 'vue'
+import { GRADE_LABELS } from '@/domain/labels'
 import type { Grade } from '@/domain/types'
 
 const props = defineProps<{ autoGrade: Grade | null }>()
@@ -10,28 +11,26 @@ const model = defineModel<Grade | null>({ default: null })
 const GRADES = [
   {
     value: 'right',
-    label: 'Right',
+    label: GRADE_LABELS.right,
     key: '1',
     icon: Check,
     on: 'data-[state=on]:bg-emerald-700 data-[state=on]:text-white dark:data-[state=on]:bg-emerald-400 dark:data-[state=on]:text-slate-950',
   },
   {
     value: 'close',
-    label: 'Close',
+    label: GRADE_LABELS.close,
     key: '2',
     icon: EqualApproximately,
     on: 'data-[state=on]:bg-amber-700 data-[state=on]:text-white dark:data-[state=on]:bg-amber-400 dark:data-[state=on]:text-slate-950',
   },
   {
     value: 'wrong',
-    label: 'Wrong',
+    label: GRADE_LABELS.wrong,
     key: '3',
     icon: X,
     on: 'data-[state=on]:bg-red-700 data-[state=on]:text-white dark:data-[state=on]:bg-red-400 dark:data-[state=on]:text-slate-950',
   },
 ] as const
-
-const LABEL: Record<Grade, string> = { right: 'Right', close: 'Close', wrong: 'Wrong' }
 
 /** A single-select toggle group reports an empty value when the active item is pressed again: ignore it. */
 function select(value: unknown): void {
@@ -41,9 +40,9 @@ function select(value: unknown): void {
 const feedback = computed(() => {
   const chosen = model.value
   if (chosen === null) return 'Choose how you did.'
-  if (props.autoGrade === null) return `Grade: ${LABEL[chosen]}.`
-  if (chosen === props.autoGrade) return `Auto grade: ${LABEL[chosen]}.`
-  return `Grade: ${LABEL[chosen]} (the auto grade was ${LABEL[props.autoGrade]}).`
+  if (props.autoGrade === null) return `Grade: ${GRADE_LABELS[chosen]}.`
+  if (chosen === props.autoGrade) return `Auto grade: ${GRADE_LABELS[chosen]}.`
+  return `Grade: ${GRADE_LABELS[chosen]} (the auto grade was ${GRADE_LABELS[props.autoGrade]}).`
 })
 </script>
 

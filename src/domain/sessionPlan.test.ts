@@ -25,7 +25,7 @@ const SETTINGS: Settings = {
   level: 3,
   mode: 'mixed',
   focus: null,
-  showHints: false,
+  showTechnique: false,
 }
 const build = (settings: Partial<Settings> = {}, cards: Cards = {}, seed = 4242) =>
   buildPlan({ settings: { ...SETTINGS, ...settings }, cards, seed, now: NOW })
@@ -159,13 +159,13 @@ describe('settingsFromSession', () => {
       seed: 7,
       now: NOW,
     })
-    const base: Settings = { ...SETTINGS, showHints: true }
+    const base: Settings = { ...SETTINGS, showTechnique: true }
     expect(settingsFromSession(session, base)).toEqual({
       questionCount: 5,
       level: 2,
       mode: 'focus',
       focus: 'div',
-      showHints: true,
+      showTechnique: true,
     })
   })
 

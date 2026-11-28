@@ -3,13 +3,13 @@ import type { Answer, Attempt, Grade, Level } from './types'
 /** What the user typed, parsed. `null` = nothing typed (the user grades themselves). */
 export type Given = number | { coeff: number; radicand: number } | null
 
-export interface GradeResult {
+interface GradeResult {
   grade: Grade
   error: number | null
   relError: number | null
 }
 
-export interface SessionScore {
+interface SessionScore {
   points: number
   total: number
   percent: number
@@ -20,12 +20,15 @@ export interface SessionScore {
   medianMsRight: number
 }
 
-export interface LevelHint {
+interface LevelHint {
   action: 'raise' | 'stay' | 'lower'
   level: Level
 }
 
 const EPS = 1e-9
+
+const ONE_UP: Record<Level, Level> = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 5 }
+const ONE_DOWN: Record<Level, Level> = { 1: 1, 2: 1, 3: 2, 4: 3, 5: 4 }
 
 function radicalValue(r: { coeff: number; radicand: number }): number {
   return r.coeff * Math.sqrt(r.radicand)
@@ -114,9 +117,7 @@ export function points(g: Grade): number {
 
 function median(values: number[]): number {
   if (values.length === 0) return 0
-  // toSorted() needs lib ES2023; sort() is safe here because `values` is copied first.
-  // oxlint-disable-next-line unicorn/no-array-sort
-  const sorted = [...values].sort((a, b) => a - b)
+  const sorted = values.toSorted((a, b) => a - b)
   const mid = Math.floor(sorted.length / 2)
   const upper = sorted[mid] ?? 0
   if (sorted.length % 2 === 1) return upper
@@ -141,10 +142,10 @@ export function sessionScore(attempts: Pick<Attempt, 'grade' | 'timeMs'>[]): Ses
 /** ≥ 8 problems and ≥ 90 % → raise one level; < 60 % → lower; otherwise stay (within 1–5). */
 export function levelHint(percent: number, count: number, level: Level): LevelHint {
   if (count >= 8 && percent >= 90 && level < 5) {
-    return { action: 'raise', level: (level + 1) as Level }
+    return { action: 'raise', level: ONE_UP[level] }
   }
   if (percent < 60 && level > 1) {
-    return { action: 'lower', level: (level - 1) as Level }
+    return { action: 'lower', level: ONE_DOWN[level] }
   }
   return { action: 'stay', level }
 }

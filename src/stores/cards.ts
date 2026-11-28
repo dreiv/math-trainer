@@ -18,9 +18,13 @@ export const useCardsStore = defineStore('cards', () => {
       .length
   }
 
+  function replaceAll(next: Cards): void {
+    cards.value = next
+  }
+
   function reset(): void {
     cards.value = {}
   }
 
-  return { cards, applyGrade, dueCount, reset }
+  return { cards, applyGrade, dueCount, replaceAll, reset }
 })

@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { storageFailed } from '@/stores/storage'
 import App from './App.vue'
 
 const Stub = { template: '<div />' }
@@ -25,6 +26,7 @@ async function setup(path = '/') {
 
 beforeEach(() => {
   localStorage.clear()
+  storageFailed.value = false
   document.documentElement.classList.remove('dark')
   document.body.innerHTML = ''
 })
@@ -76,5 +78,21 @@ describe('App', () => {
     const { wrapper } = await setup('/history')
     const link = wrapper.findAll('nav a').find((a) => a.text() === 'History')
     expect(link?.attributes('aria-current')).toBe('page')
+  })
+
+  it('shows a dismissible banner when the browser storage fails', async () => {
+    const { wrapper } = await setup()
+    expect(wrapper.find('[data-testid="storage-banner"]').exists()).toBe(false)
+
+    storageFailed.value = true
+    await flushPromises()
+    const banner = wrapper.get('[data-testid="storage-banner"]')
+    expect(banner.attributes('role')).toBe('alert')
+
+    await banner
+      .findAll('button')
+      .find((b) => b.text() === 'Dismiss')
+      ?.trigger('click')
+    expect(wrapper.find('[data-testid="storage-banner"]').exists()).toBe(false)
   })
 })

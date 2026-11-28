@@ -82,7 +82,7 @@ describe('buildExport / parseImport', () => {
 
 describe('mergeSessions', () => {
   it('adds only unknown ids and keeps the existing session when ids clash', () => {
-    const mine = { ...session('a'), level: 3 }
+    const mine: Session = { ...session('a'), level: 3 }
     const merged = mergeSessions([mine], [session('a'), session('b'), session('b')])
     expect(merged.added).toBe(1)
     expect(merged.sessions.map((s) => s.id)).toEqual(['a', 'b'])

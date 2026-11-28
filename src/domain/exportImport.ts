@@ -1,10 +1,8 @@
 import * as v from 'valibot'
-import { ExportFileSchema, type ExportFile } from './schemas'
+import { EXPORT_VERSION, ExportFileSchema, type ExportFile } from './schemas'
 import type { Cards, Session } from './types'
 
-export const EXPORT_VERSION = 1
-
-export type ImportResult =
+type ImportResult =
   | { ok: true; file: ExportFile }
   | { ok: false; reason: 'not-json' | 'not-math-trainer' | 'invalid'; message: string }
 

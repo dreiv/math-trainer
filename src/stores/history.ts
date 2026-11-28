@@ -34,6 +34,10 @@ export const useHistoryStore = defineStore('history', () => {
     return true
   }
 
+  function replaceAll(next: Session[]): void {
+    sessions.value = next
+  }
+
   function remove(id: string): void {
     sessions.value = sessions.value.filter((s) => s.id !== id)
   }
@@ -42,5 +46,5 @@ export const useHistoryStore = defineStore('history', () => {
     sessions.value = []
   }
 
-  return { sessions, finished, bestScore, add, update, remove, clear }
+  return { sessions, finished, bestScore, add, update, replaceAll, remove, clear }
 })

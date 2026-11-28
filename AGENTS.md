@@ -16,6 +16,8 @@ The techniques come from `docs/mental_arithmetic_guide.md`.
 src/domain/       pure TypeScript, no Vue; unit tests sit next to the code
   generators/     one file group per technique family, registered in index.ts
 src/stores/       Pinia: settings, history, cards, session
+src/composables/  Vue composables: session keys and focus, history import/export
+src/lib/          small browser helpers (file download)
 src/components/   small presentational components
 src/views/        Home, Session, Results, History
 ```

@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { ArrowRight, Check, Square, X } from '@lucide/vue'
-import { onKeyStroke, unrefElement } from '@vueuse/core'
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import AnswerReveal from '@/components/AnswerReveal.vue'
 import AppButton from '@/components/AppButton.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import ExplanationPanel from '@/components/ExplanationPanel.vue'
 import GradeButtons from '@/components/GradeButtons.vue'
 import ProblemCard from '@/components/ProblemCard.vue'
 import SessionProgress from '@/components/SessionProgress.vue'
 import TimerDisplay from '@/components/TimerDisplay.vue'
-import { formatAnswer, formatMs, formatNumber } from '@/domain/format'
+import { useSessionFocus } from '@/composables/useSessionFocus'
+import { useSessionKeys } from '@/composables/useSessionKeys'
+import { toViewPhase } from '@/composables/viewPhase'
 import type { Grade } from '@/domain/types'
 import { useSessionStore } from '@/stores/session'
 import { useSettingsStore } from '@/stores/settings'
@@ -21,47 +22,23 @@ const settings = useSettingsStore()
 
 if (!store.isOpen) void router.replace({ name: 'home' })
 
-/** After the last grade the store is `finished`, but the page keeps showing it until the route changes. */
-const phase = computed(() => (store.phase === 'finished' ? 'revealed' : store.phase))
+const phase = computed(() => toViewPhase(store.phase))
 const grade = ref<Grade | null>(null)
 const quitOpen = ref(false)
 
-const stopButton = useTemplateRef('stopButton')
-const answerInput = useTemplateRef<HTMLInputElement>('answerInput')
-const nextButton = useTemplateRef('nextButton')
-const gradeArea = useTemplateRef<HTMLDivElement>('gradeArea')
+const { focusPrimary, focusNext } = useSessionFocus(
+  () => phase.value,
+  () => grade.value,
+)
 
 const radical = computed(() => store.current?.answer.kind === 'radical')
 const inputHint = computed(() =>
   radical.value ? 'for example 6√2, 6r2 or 9' : 'a number such as 12 or 7.07',
 )
-const correct = computed(() => (store.current ? formatAnswer(store.current.answer) : ''))
-const typed = computed(() => store.pending?.givenText ?? 'nothing typed')
-const errorText = computed(() => {
-  const error = store.pending?.error
-  const answer = store.current?.answer
-  if (error === null || error === undefined || !answer) return null
-  const text = formatNumber(error, answer.kind === 'number' ? answer.precision : 3)
-  return error > 0 ? `+${text}` : text
+const answer = computed({
+  get: () => store.given,
+  set: (text: string) => store.setGiven(text),
 })
-const relativeErrorText = computed(() => {
-  const rel = store.pending?.relError
-  return errorText.value !== null && rel !== null && rel !== undefined
-    ? `${formatNumber(rel * 100, 1)} %`
-    : null
-})
-
-function focusPrimary(): void {
-  const target =
-    phase.value === 'asking'
-      ? unrefElement(stopButton)
-      : phase.value === 'stopped'
-        ? answerInput.value
-        : grade.value !== null
-          ? unrefElement(nextButton)
-          : gradeArea.value?.querySelector('button')
-  if (target instanceof HTMLElement) target.focus()
-}
 
 watch(
   [phase, () => store.index],
@@ -71,12 +48,6 @@ watch(
     void nextTick(focusPrimary)
   },
   { flush: 'pre' },
-)
-watch(
-  () => store.given,
-  () => {
-    store.inputError = null
-  },
 )
 onMounted(focusPrimary)
 
@@ -96,7 +67,7 @@ function next(): void {
 
 function pick(chosen: Grade): void {
   grade.value = chosen
-  void nextTick(() => unrefElement(nextButton)?.focus())
+  focusNext()
 }
 
 function quit(): void {
@@ -104,37 +75,13 @@ function quit(): void {
   void router.push(id ? { name: 'results', params: { id } } : { name: 'home' })
 }
 
-const KEY_GRADES: Record<string, Grade> = { '1': 'right', '2': 'close', '3': 'wrong' }
-
-onKeyStroke((event) => {
-  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
-  if (quitOpen.value || !store.current) return
-  const target = event.target
-  const typing =
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  const onControl = target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement
-  const onGrade = target instanceof Element && target.closest('[data-grade-buttons]') !== null
-  const activate = event.key === 'Enter' || event.key === ' '
-
-  if (typing && event.key !== 'Enter') return
-  if (phase.value === 'asking' && activate && !onControl) {
-    event.preventDefault()
-    stop()
-  } else if (phase.value === 'stopped' && event.key === 'Enter' && (typing || !onControl)) {
-    event.preventDefault()
-    respond()
-  } else if (phase.value === 'revealed') {
-    const chosen = KEY_GRADES[event.key]
-    if (chosen) {
-      event.preventDefault()
-      pick(chosen)
-    } else if (event.key === 'Enter' && (!onControl || onGrade)) {
-      event.preventDefault()
-      next()
-    }
-  }
+useSessionKeys({
+  phase: () => phase.value,
+  enabled: () => !quitOpen.value && store.current !== null,
+  onStop: stop,
+  onRespond: respond,
+  onNext: next,
+  onGrade: pick,
 })
 </script>
 
@@ -150,7 +97,7 @@ onKeyStroke((event) => {
       </AppButton>
     </div>
 
-    <ProblemCard :problem="store.current" :show-hints="settings.settings.showHints" />
+    <ProblemCard :problem="store.current" :show-technique="settings.settings.showTechnique" />
     <TimerDisplay
       :started-at-ms="store.startedAtMs"
       :frozen-ms="phase === 'asking' ? null : store.frozenMs"
@@ -175,7 +122,7 @@ onKeyStroke((event) => {
         <input
           id="answer"
           ref="answerInput"
-          v-model="store.given"
+          v-model="answer"
           :inputmode="radical ? 'text' : 'decimal'"
           type="text"
           autocomplete="off"
@@ -200,35 +147,12 @@ onKeyStroke((event) => {
     </div>
 
     <div v-else class="space-y-5">
-      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        <div>
-          <dt class="text-sm text-slate-600 dark:text-slate-400">Correct answer</dt>
-          <dd class="text-2xl font-semibold tabular-nums" data-testid="correct">
-            {{ correct }}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-sm text-slate-600 dark:text-slate-400">Your answer</dt>
-          <dd class="text-2xl tabular-nums" data-testid="typed">{{ typed }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-slate-600 dark:text-slate-400">Time</dt>
-          <dd class="text-2xl tabular-nums">{{ formatMs(store.frozenMs) }}</dd>
-        </div>
-        <div v-if="errorText !== null">
-          <dt class="text-sm text-slate-600 dark:text-slate-400">Error</dt>
-          <dd class="text-2xl tabular-nums" data-testid="error">{{ errorText }}</dd>
-        </div>
-        <div v-if="relativeErrorText !== null">
-          <dt class="text-sm text-slate-600 dark:text-slate-400">Relative error</dt>
-          <dd class="text-2xl tabular-nums" data-testid="rel-error">{{ relativeErrorText }}</dd>
-        </div>
-      </dl>
-
-      <ExplanationPanel
-        :key="store.current.id"
-        :steps="store.current.explanation"
-        :shortcut-fits="store.current.shortcutFits"
+      <AnswerReveal
+        :problem="store.current"
+        :given-text="store.pending?.givenText ?? null"
+        :error="store.pending?.error ?? null"
+        :rel-error="store.pending?.relError ?? null"
+        :time-ms="store.frozenMs"
       />
       <div ref="gradeArea">
         <GradeButtons v-model="grade" :auto-grade="store.autoGrade" />

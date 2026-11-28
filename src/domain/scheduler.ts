@@ -1,4 +1,4 @@
-import { createEmptyCard, fsrs, generatorParameters, Rating, type Card } from 'ts-fsrs'
+import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card } from 'ts-fsrs'
 import type { Grade as FsrsGrade } from 'ts-fsrs'
 import { chance, pick, type Rng } from './rng'
 import { TECHNIQUES, type Family, type Level, type TechniqueId } from './techniques'
@@ -27,12 +27,19 @@ export function toCard(card: SerializedCard): Card {
   }
 }
 
+const CARD_STATE: Record<State, SerializedCard['state']> = {
+  [State.New]: 0,
+  [State.Learning]: 1,
+  [State.Review]: 2,
+  [State.Relearning]: 3,
+}
+
 export function fromCard(card: Card): SerializedCard {
   const { last_review: last, due, state, ...rest } = card
   return {
     ...rest,
     due: due.toISOString(),
-    state: state as SerializedCard['state'], // ts-fsrs State is 0-3
+    state: CARD_STATE[state],
     ...(last === undefined ? {} : { last_review: last.toISOString() }),
   }
 }
@@ -53,7 +60,7 @@ export function techniquesForFocus(focus: TechniqueId | Family | null): Techniqu
   )
 }
 
-export interface PickInput {
+interface PickInput {
   cards: Cards
   /** Techniques the mode allows (see `techniquesForFocus`). */
   enabled: readonly TechniqueId[]

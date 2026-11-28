@@ -243,6 +243,9 @@ export type Family = Technique['family']
 /** Difficulty level, 1 (easiest) to 5. */
 export type Level = 1 | 2 | 3 | 4 | 5
 
+/** Every family, in the order the table first uses it. */
+export const FAMILIES: readonly Family[] = [...new Set(TECHNIQUES.map((t) => t.family))]
+
 export const FAMILY_LABELS: Record<Family, string> = {
   add: 'Addition',
   sub: 'Subtraction',

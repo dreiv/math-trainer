@@ -1,14 +1,15 @@
 import * as v from 'valibot'
-import { TECHNIQUES } from './techniques'
+import { FAMILIES, TECHNIQUES } from './techniques'
 
 const TECHNIQUE_IDS = TECHNIQUES.map((t) => t.id)
-const FAMILIES = [...new Set(TECHNIQUES.map((t) => t.family))]
+
+export const EXPORT_VERSION = 1
 
 export const GradeSchema = v.picklist(['right', 'close', 'wrong'])
 export const TechniqueIdSchema = v.picklist(TECHNIQUE_IDS)
 export const FamilySchema = v.picklist(FAMILIES)
 
-const LevelNumberSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5))
+const LevelSchema = v.picklist([1, 2, 3, 4, 5])
 const ModeSchema = v.picklist(['mixed', 'focus', 'diagnostic'])
 const FocusSchema = v.nullable(v.union([TechniqueIdSchema, FamilySchema]))
 
@@ -16,7 +17,7 @@ export const AttemptSchema = v.object({
   problemId: v.string(),
   techniqueId: TechniqueIdSchema,
   family: FamilySchema,
-  level: LevelNumberSchema,
+  level: LevelSchema,
   prompt: v.string(),
   correctText: v.string(),
   givenText: v.nullable(v.string()),
@@ -31,7 +32,7 @@ export const SessionSchema = v.object({
   id: v.string(),
   startedAt: v.string(),
   mode: ModeSchema,
-  level: LevelNumberSchema,
+  level: LevelSchema,
   focus: FocusSchema,
   seed: v.number(),
   plan: v.array(v.object({ techniqueId: TechniqueIdSchema, seed: v.number() })),
@@ -39,13 +40,27 @@ export const SessionSchema = v.object({
   finishedAt: v.nullable(v.string()),
 })
 
-export const SettingsSchema = v.object({
+const SettingsShapeSchema = v.object({
   questionCount: v.picklist([5, 10, 20]),
-  level: v.picklist([1, 2, 3, 4, 5]),
+  level: LevelSchema,
   mode: ModeSchema,
   focus: FocusSchema,
-  showHints: v.boolean(),
+  showTechnique: v.boolean(),
 })
+
+/** Settings saved before `showHints` was renamed to `showTechnique` keep their value. */
+function renameLegacyKeys(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw
+  if (!('showHints' in raw) || 'showTechnique' in raw) return raw
+  const { showHints, ...rest } = raw
+  return { ...rest, showTechnique: showHints }
+}
+
+export const SettingsSchema = v.pipe(
+  v.unknown(),
+  v.transform(renameLegacyKeys),
+  SettingsShapeSchema,
+)
 
 export const SerializedCardSchema = v.object({
   due: v.pipe(v.string(), v.isoTimestamp()),
@@ -64,7 +79,7 @@ export const CardsSchema = v.record(TechniqueIdSchema, v.optional(SerializedCard
 
 export const ExportFileSchema = v.object({
   app: v.literal('math-trainer'),
-  version: v.literal(1),
+  version: v.literal(EXPORT_VERSION),
   exportedAt: v.string(),
   sessions: v.array(SessionSchema),
   cards: CardsSchema,

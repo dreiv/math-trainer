@@ -17,7 +17,7 @@ interface Pending {
   relError: number | null
 }
 
-export interface StartOptions {
+interface StartOptions {
   seed?: number
   now?: Date
 }
@@ -67,6 +67,12 @@ export const useSessionStore = defineStore('session', () => {
     frozenMs.value = 0
     given.value = ''
     pending.value = null
+    inputError.value = null
+  }
+
+  /** Typing into the answer field also clears the "not a valid answer" message. */
+  function setGiven(text: string): void {
+    given.value = text
     inputError.value = null
   }
 
@@ -206,6 +212,7 @@ export const useSessionStore = defineStore('session', () => {
     frozenMs,
     given,
     inputError,
+    setGiven,
     current,
     total,
     autoGrade,

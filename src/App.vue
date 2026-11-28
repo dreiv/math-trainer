@@ -4,6 +4,7 @@ import { useDark, useTitle, useToggle } from '@vueuse/core'
 import { useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import { storageFailed } from '@/stores/storage'
 
 const APP_TITLE = 'Math Trainer'
 
@@ -20,6 +21,10 @@ watch(
   },
   { immediate: true },
 )
+
+function dismissStorageBanner(): void {
+  storageFailed.value = false
+}
 
 const NAV_LINK =
   'rounded px-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 aria-[current=page]:font-semibold aria-[current=page]:underline dark:focus-visible:outline-indigo-400'
@@ -53,6 +58,20 @@ const NAV_LINK =
         </AppButton>
       </nav>
     </header>
+    <div
+      v-if="storageFailed"
+      role="alert"
+      class="border-b border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+      data-testid="storage-banner"
+    >
+      <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2 text-sm">
+        <p class="flex-1">
+          Your changes could not be saved: this browser's storage is full or blocked. They are lost
+          when you close the page.
+        </p>
+        <AppButton variant="ghost" size="sm" @click="dismissStorageBanner">Dismiss</AppButton>
+      </div>
+    </div>
     <main ref="main" tabindex="-1" class="mx-auto max-w-3xl px-4 py-8 focus:outline-none">
       <RouterView />
     </main>
