@@ -1,6 +1,7 @@
 /**
  * Single source of truth for technique ids. `TechniqueId` and `Family` are derived from this table.
- * `guideSection` points into `docs/mental_arithmetic_guide.md` and is shown on the Results page.
+ * `guideSection` points into `docs/mental_arithmetic_guide.md`. The Results page shows it, and the answer
+ * panel shows that section of the guide (see `domain/guide.ts`).
  */
 export const TECHNIQUES = [
   {

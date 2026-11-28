@@ -6,6 +6,29 @@
   color-scheme: light dark;
 }
 
+/* Markdown from the guide, rendered by `GuideProse`. */
+@layer components {
+  .guide-prose {
+    @apply space-y-3 text-sm leading-relaxed;
+  }
+  .guide-prose ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+  .guide-prose ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
+  .guide-prose code {
+    @apply rounded bg-slate-100 px-1 py-0.5 text-[0.9em] dark:bg-slate-800;
+  }
+  .guide-prose table {
+    @apply block overflow-x-auto;
+  }
+  .guide-prose th,
+  .guide-prose td {
+    @apply py-1 pr-4 text-left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

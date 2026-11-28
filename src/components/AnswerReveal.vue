@@ -58,6 +58,7 @@ const relativeErrorText = computed(() =>
       :key="problem.id"
       :steps="problem.explanation"
       :shortcut-fits="problem.shortcutFits"
+      :technique-id="problem.techniqueId"
     />
   </div>
 </template>
