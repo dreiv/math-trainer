@@ -2,6 +2,8 @@ import { chance, int, pick } from '../rng'
 import type { Level } from '../techniques'
 import type { Generator } from './types'
 import { exact, partialProductSteps, plainInt, digits } from './util'
+import { convenientWalk, doubleHalveWalk, endsIn5Walk, nearRoundWalk } from './walk-mul'
+import { partialProductWalk, skipped } from './walk-shared'
 
 const MINUS = '−'
 const times = (a: number, b: number) => ({ prompt: `${a} × ${b}`, expr: `${a}*${b}` })
@@ -39,6 +41,7 @@ export const mulConvenient: Generator = ({ rng, level }) => {
     ...times(n, m),
     answer: exact(n * m),
     explanation: convenientSteps(n, m),
+    walkthrough: convenientWalk(n, m),
     shortcutFits: true,
   }
 }
@@ -59,6 +62,7 @@ export const mulPartialProducts: Generator = ({ rng, level }) => {
     ...times(a, b),
     answer: exact(a * b),
     explanation: partialProductSteps(a, b),
+    walkthrough: partialProductWalk(a, b),
     shortcutFits: true,
   }
 }
@@ -77,17 +81,22 @@ export const mulNearRound: Generator = ({ rng, level, decoy }) => {
   const op = up ? '+' : MINUS
   const m = up ? round + d : round - d
   const n = plainInt(rng, NEAR_DIGITS[level])
+  const why = `${m} is not within 3 of a round number, so distributing saves little.`
   const steps = decoy
-    ? [
-        `${m} is not within 3 of a round number, so distributing saves little.`,
-        ...partialProductSteps(n, m),
-      ]
+    ? [why, ...partialProductSteps(n, m)]
     : [
         `${m} = ${round} ${op} ${d}, so ${n} × ${m} = ${n} × ${round} ${op} ${n} × ${d}.`,
         `${n} × ${round} = ${n * round}; ${n} × ${d} = ${n * d}.`,
         `${n * round} ${op} ${n * d} = ${n * m}.`,
       ]
-  return { ...times(n, m), answer: exact(n * m), explanation: steps, shortcutFits: !decoy }
+  const walkthrough = decoy ? skipped(partialProductWalk(n, m), why) : nearRoundWalk(n, m, round, d)
+  return {
+    ...times(n, m),
+    answer: exact(n * m),
+    explanation: steps,
+    walkthrough,
+    shortcutFits: !decoy,
+  }
 }
 
 export const mulDoubleHalve: Generator = ({ rng, level, decoy }) => {
@@ -96,13 +105,12 @@ export const mulDoubleHalve: Generator = ({ rng, level, decoy }) => {
   const b = (quarter ? 25 : 5) * k
   if (decoy) {
     const a = level >= 4 ? 2 * int(rng, 50, 499) + 1 : 2 * int(rng, 5, 49) + 1
+    const why = `${a} and ${b} are both odd, so halving ${a} leaves a fraction.`
     return {
       ...times(a, b),
       answer: exact(a * b),
-      explanation: [
-        `${a} and ${b} are both odd, so halving ${a} leaves a fraction.`,
-        ...partialProductSteps(a, b),
-      ],
+      explanation: [why, ...partialProductSteps(a, b)],
+      walkthrough: skipped(partialProductWalk(a, b), why),
       shortcutFits: false,
     }
   }
@@ -115,6 +123,7 @@ export const mulDoubleHalve: Generator = ({ rng, level, decoy }) => {
       `Halve ${a}${quarter ? ' twice' : ''}: ${a / f}; double ${b}${quarter ? ' twice' : ''}: ${b * f}.`,
       `${a / f} × ${b * f} = ${a * b}.`,
     ],
+    walkthrough: doubleHalveWalk(a, b, f),
     shortcutFits: true,
   }
 }
@@ -131,6 +140,7 @@ export const mulEndsIn5: Generator = ({ rng, level }) => {
       `n × (n + 1) = ${n} × ${n + 1} = ${n * (n + 1)}.`,
       `Append 25: ${x * x}.`,
     ],
+    walkthrough: endsIn5Walk(x, n),
     shortcutFits: true,
   }
 }

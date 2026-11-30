@@ -19,3 +19,12 @@ describe('diagramConfig', () => {
     expect(diagramConfig(true).themeVariables?.textColor).toBe('#f1f5f9')
   })
 })
+
+describe('diagramConfig tones', () => {
+  it.each([false, true])('styles the answer and the skipped shortcut (dark: %s)', (dark) => {
+    const css = diagramConfig(dark).themeCSS ?? ''
+    expect(css).toContain('.node.answer rect')
+    expect(css).toContain('.node.skip rect')
+    expect(css).toContain('stroke-dasharray')
+  })
+})

@@ -2,6 +2,8 @@ import { int } from '../rng'
 import type { Level } from '../techniques'
 import type { Generator } from './types'
 import { chunks, digits, exact, fmt, runningSteps } from './util'
+import { skipped, sequentialWalk } from './walk-shared'
+import { compensateSubWalk, equalAdjustWalk, gapCountWalk, negativeWalk } from './walk-sub'
 
 const MINUS = '−'
 const minus = (a: number, b: number) => ({ prompt: `${a} ${MINUS} ${b}`, expr: `${a}-${b}` })
@@ -40,12 +42,12 @@ export const subGapCount: Generator = ({ rng, level, decoy }) => {
   const gap = decoy ? int(rng, 200, 400) : int(rng, 4, 24)
   const b = int(rng, 10 ** (d - 1), 10 ** d - 1 - gap)
   const a = b + gap
+  const why = `A gap of ${gap} is too big to count up comfortably.`
   return {
     ...minus(a, b),
     answer: exact(gap),
-    explanation: decoy
-      ? [`A gap of ${gap} is too big to count up comfortably.`, ...sequentialSteps(a, b)]
-      : countUpSteps(a, b),
+    explanation: decoy ? [why, ...sequentialSteps(a, b)] : countUpSteps(a, b),
+    walkthrough: decoy ? skipped(sequentialWalk(a, b), why) : gapCountWalk(a, b),
     shortcutFits: !decoy,
   }
 }
@@ -56,19 +58,18 @@ export const subRoundCompensate: Generator = ({ rng, level, decoy }) => {
   const rounded = int(rng, 2, 8) * base
   const b = rounded - k
   const a = int(rng, rounded + 2, 10 * base - 1)
+  const why = `${b} is ${k} below ${rounded}: the correction is awkward to carry.`
   return {
     ...minus(a, b),
     answer: exact(a - b),
     explanation: decoy
-      ? [
-          `${b} is ${k} below ${rounded}: the correction is awkward to carry.`,
-          ...sequentialSteps(a, b),
-        ]
+      ? [why, ...sequentialSteps(a, b)]
       : [
           `Round ${b} up to ${rounded} (${k} too many).`,
           `${a} ${MINUS} ${rounded} = ${a - rounded}.`,
           `Give back the ${k}: ${a - rounded} + ${k} = ${a - b}.`,
         ],
+    walkthrough: decoy ? skipped(sequentialWalk(a, b), why) : compensateSubWalk(a, b, k, rounded),
     shortcutFits: !decoy,
   }
 }
@@ -87,6 +88,7 @@ export const subEqualAdjust: Generator = ({ rng, level }) => {
       `${a + k} ${MINUS} ${rounded} = ${a - b}.`,
       `The difference does not change: ${a - b}.`,
     ],
+    walkthrough: equalAdjustWalk(a, b, k, rounded),
     shortcutFits: true,
   }
 }
@@ -101,6 +103,7 @@ export const subSequential: Generator = ({ rng, level }) => {
     ...minus(a, b),
     answer: exact(a - b),
     explanation: sequentialSteps(a, b),
+    walkthrough: sequentialWalk(a, b),
     shortcutFits: true,
   }
 }
@@ -119,6 +122,7 @@ export const subNegative: Generator = ({ rng, level }) => {
       `${b} ${MINUS} ${a} = ${b - a}.`,
       `Attach the sign: ${fmt(a - b)}.`,
     ],
+    walkthrough: negativeWalk(a, b),
     shortcutFits: true,
   }
 }

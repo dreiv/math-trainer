@@ -1,20 +1,16 @@
 import { chance, type Rng } from '../rng'
 import { TECHNIQUES, type Level, type TechniqueId } from '../techniques'
 import type { Problem } from '../types'
-import {
-  addComplementsList,
-  addDecimals,
-  addPlaceValue,
-  addRoundCompensate,
-  addTransfer,
-} from './add'
+import { addDecimals, addPlaceValue, addRoundCompensate, addTransfer } from './add'
+import { addComplementsList } from './add-list'
 import { subEqualAdjust, subGapCount, subNegative, subRoundCompensate, subSequential } from './sub'
 import { divFactorDivisor, divMissingFactor, divRemainder } from './div'
 import { divApprox, divDecimalScale, divScaleRatio } from './div-scale'
 import { mulMidpoint, mulNearBase, mulSquareNearBase } from './mul-base'
 import { mulConvenient, mulDoubleHalve, mulEndsIn5, mulNearRound, mulPartialProducts } from './mul'
 import { pctChange, pctOf } from './pct'
-import { rootCubePerfect, rootNearSquare, rootPerfect, rootSimplify } from './root'
+import { rootNearSquare, rootPerfect, rootSimplify } from './root'
+import { rootCubePerfect } from './root-cube'
 import { rootCubeEstimate, rootNewton, rootScaled } from './root-estimate'
 import type { Generator } from './types'
 

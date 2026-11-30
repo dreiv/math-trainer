@@ -3,6 +3,8 @@ import type { Level } from '../techniques'
 import type { Generator } from './types'
 import { divide, missingFactorSteps } from './div'
 import { exact, exactStripped, plainInt, shown } from './util'
+import { approxWalk, decimalScaleWalk, scaleRatioWalk } from './walk-div'
+import { missingFactorWalk, skipped } from './walk-shared'
 
 /** Multiplier `mult` turns the divisor into `10 ** k`: 25 × 4 = 100. */
 const SCALE = {
@@ -28,13 +30,12 @@ export const divScaleRatio: Generator = ({ rng, level, decoy }) => {
   if (decoy) {
     const d = pick(rng, AWKWARD)
     const q = int(rng, 10, 60)
+    const why = `${d} has no neat multiplier that makes a power of 10, so scaling both sides does not help.`
     return {
       ...divide(d * q, d),
       answer: exact(q),
-      explanation: [
-        `${d} has no neat multiplier that makes a power of 10, so scaling both sides does not help.`,
-        ...missingFactorSteps(d * q, d, q),
-      ],
+      explanation: [why, ...missingFactorSteps(d * q, d, q)],
+      walkthrough: skipped(missingFactorWalk(d * q, d, q), why),
       shortcutFits: false,
     }
   }
@@ -50,6 +51,7 @@ export const divScaleRatio: Generator = ({ rng, level, decoy }) => {
       `${n} × ${mult} = ${n * mult}.`,
       `${n * mult} ÷ ${10 ** k} = ${shown(n * mult, k)}.`,
     ],
+    walkthrough: scaleRatioWalk(n, d, mult, k),
     shortcutFits: true,
   }
 }
@@ -70,6 +72,7 @@ export const divDecimalScale: Generator = ({ rng, level }) => {
       `${p} ÷ ${d} = ${q}.`,
       `Check: ${d} × ${q} = ${p}.`,
     ],
+    walkthrough: decimalScaleWalk(a, b, p, d, s),
     shortcutFits: true,
   }
 }
@@ -100,6 +103,7 @@ export const divApprox: Generator = ({ rng, level }) => {
       `${n} ÷ ${c} = ${m}.`,
       `${gap}/${c} of ${m} is about ${adjust}, so the answer is slightly ${above ? 'smaller' : 'larger'}: ${value.toFixed(1)}.`,
     ],
+    walkthrough: approxWalk(n, d, c, value, adjust),
     shortcutFits: true,
   }
 }

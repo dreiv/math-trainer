@@ -13,7 +13,7 @@ interface GeneratorContext {
 /** The part of a `Problem` a generator writes; `generate()` adds id, technique, family and level. */
 export type ProblemBody = Pick<
   Problem,
-  'prompt' | 'expr' | 'answer' | 'explanation' | 'shortcutFits'
+  'prompt' | 'expr' | 'answer' | 'explanation' | 'walkthrough' | 'shortcutFits'
 >
 
 export type Generator = (ctx: GeneratorContext) => ProblemBody

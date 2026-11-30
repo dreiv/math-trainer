@@ -11,6 +11,10 @@ with a score; everything is kept in a local history. Techniques come back on a s
 - 33 techniques across addition, subtraction, multiplication, division, percent and roots. Some problems are decoys
   where the tempting shortcut does not fit, and the explanation says what to do instead.
 - Timed loop: Stop, optional typed answer, reveal with the intended method, error and relative error, then grade.
+- The reveal explains itself in three parts, all in the numbers of the problem you just did: **Method** (numbered
+  steps, then the problem written out line by line), **How it works** (the idea, a second worked example with new
+  numbers, when to use the method, when to skip it, the usual slip, and the guide section) and **Diagram** (a Mermaid
+  flow of the path; the tempting shortcut of a decoy is drawn as a dashed dead end).
 - Spaced repetition (FSRS) per technique decides what comes back and when.
 - Results with score, median time, per-technique breakdown and, after a diagnostic, what to practise next.
 - History with a score chart, per-technique table, JSON export/import and delete.

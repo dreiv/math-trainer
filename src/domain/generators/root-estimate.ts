@@ -2,6 +2,7 @@ import { chance, int } from '../rng'
 import type { Level } from '../techniques'
 import type { Generator } from './types'
 import { CBRT, estimate, firstCorrection, isSquare, MINUS, newtonStep, SQRT } from './root-util'
+import { cubeEstimateWalk, newtonWalk, scaledRootWalk } from './walk-root-estimate'
 
 /** The rounded true value of an estimate answer, for the closing line of an explanation. */
 const shownValue = (n: number, root: (x: number) => number): string => root(n).toFixed(2)
@@ -30,6 +31,7 @@ export const rootScaled: Generator = ({ rng, level }) => {
       `${SQRT}${m}: ${a}² = ${a * a}, so ${a} ${op} ${Math.abs(k)}/${2 * a} ≈ ${x1.toFixed(3)}${refined}.`,
       `${x.toFixed(3)} × ${root} ≈ ${(x * root).toFixed(2)}; the true value is ${shownValue(n, Math.sqrt)}.`,
     ],
+    walkthrough: scaledRootWalk(m, scale, root, refine),
     shortcutFits: true,
   }
 }
@@ -57,6 +59,7 @@ export const rootNewton: Generator = ({ rng, level }) => {
       `First correction: ${a} + ${k}/${2 * a} ≈ ${x1.toFixed(3)}.`,
       `One Newton step: (${x1.toFixed(3)} + ${n}/${x1.toFixed(3)}) / 2 ≈ ${newtonStep(x1, n).toFixed(3)}, so ${SQRT}${n} ≈ ${shownValue(n, Math.sqrt)}.`,
     ],
+    walkthrough: newtonWalk(a, k),
     shortcutFits: true,
   }
 }
@@ -82,6 +85,7 @@ export const rootCubeEstimate: Generator = ({ rng }) => {
       `${gap}.`,
       `${a} ${op} ${k}/(3 × ${a}²) = ${a} ${op} ${k}/${3 * a * a} ≈ ${x.toFixed(3)}, so ${CBRT}${n} ≈ ${shownValue(n, Math.cbrt)}.`,
     ],
+    walkthrough: cubeEstimateWalk(a, k, sign),
     shortcutFits: true,
   }
 }

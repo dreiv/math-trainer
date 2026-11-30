@@ -2,7 +2,6 @@ import { chance, int } from '../rng'
 import type { Level } from '../techniques'
 import type { Generator } from './types'
 import {
-  CBRT,
   DIGITS,
   estimate,
   firstCorrection,
@@ -13,6 +12,8 @@ import {
   SQRT,
 } from './root-util'
 import { exact } from './util'
+import { skipped } from './walk-shared'
+import { nearSquareWalk, perfectRootWalk, simplifyWalk, squareFreeWalk } from './walk-root'
 
 const PERFECT_MAX: Record<Level, number> = { 1: 15, 2: 25, 3: 25, 4: 35, 5: 50 }
 
@@ -31,6 +32,7 @@ export const rootPerfect: Generator = ({ rng, level }) => {
       `${n} ends in ${n % 10}, so the root ends in ${endings}.`,
       `${a}² = ${n}, so ${SQRT}${n} = ${a}.`,
     ],
+    walkthrough: perfectRootWalk(a),
     shortcutFits: true,
   }
 }
@@ -58,6 +60,7 @@ export const rootSimplify: Generator = ({ rng, level, decoy }) => {
       expr: `sqrt(${n})`,
       answer: { kind: 'radical', coeff: 1, radicand: n },
       explanation: [why, `${SQRT}${n} is already simplified.`],
+      walkthrough: squareFreeWalk(n, factors, why),
       shortcutFits: false,
     }
   }
@@ -73,35 +76,7 @@ export const rootSimplify: Generator = ({ rng, level, decoy }) => {
       `Find the largest perfect square that divides ${n}: ${c * c} × ${r} = ${n}.`,
       `${SQRT}${c * c} = ${c}, so ${SQRT}${n} = ${c}${SQRT}${r}.`,
     ],
-    shortcutFits: true,
-  }
-}
-
-const CUBE_MAX: Record<Level, number> = { 1: 12, 2: 12, 3: 12, 4: 20, 5: 20 }
-
-export const rootCubePerfect: Generator = ({ rng, level }) => {
-  const a = int(rng, 3, CUBE_MAX[level])
-  const n = a ** 3
-  if (a < 10) {
-    return {
-      prompt: `${CBRT}${n}`,
-      expr: `cbrt(${n})`,
-      answer: exact(a),
-      explanation: [`Recall the cube: ${a}³ = ${n}.`, `So ${CBRT}${n} = ${a}.`],
-      shortcutFits: true,
-    }
-  }
-  const lo = Math.floor(a / 10) * 10
-  const ending = DIGITS.find((d) => d ** 3 % 10 === n % 10)
-  return {
-    prompt: `${CBRT}${n}`,
-    expr: `cbrt(${n})`,
-    answer: exact(a),
-    explanation: [
-      `${lo}³ = ${lo ** 3} and ${lo + 10}³ = ${(lo + 10) ** 3}, so ${CBRT}${n} is between ${lo} and ${lo + 10}.`,
-      `${n} ends in ${n % 10}, so the root ends in ${ending}.`,
-      `${a}³ = ${n}, so ${CBRT}${n} = ${a}.`,
-    ],
+    walkthrough: simplifyWalk(c, r),
     shortcutFits: true,
   }
 }
@@ -128,6 +103,7 @@ export const rootNearSquare: Generator = ({ rng, level, decoy }) => {
   const side = sign === 1 ? `${k} above` : `${k} below`
   const diff = sign === 1 ? `${n} ${MINUS} ${a * a}` : `${a * a} ${MINUS} ${n}`
   const op = sign === 1 ? '+' : MINUS
+  const why = `${n} is ${k} from ${a}², too far for one correction: the second decimal would be off.`
   const head = [`Nearest square: ${a}² = ${a * a}.`, `${diff} = ${k}, so ${n} is ${side} ${a * a}.`]
   const first = `${a} ${op} ${k}/${2 * a} ≈ ${x1.toFixed(3)}`
   return {
@@ -136,11 +112,14 @@ export const rootNearSquare: Generator = ({ rng, level, decoy }) => {
     answer,
     explanation: decoy
       ? [
-          `${n} is ${k} from ${a}², too far for one correction: the second decimal would be off.`,
+          why,
           `First correction: ${first}.`,
           `One Newton step: (${x1.toFixed(3)} + ${n}/${x1.toFixed(3)}) / 2 ≈ ${newtonStep(x1, n).toFixed(3)}, so ${SQRT}${n} ≈ ${value.toFixed(2)}.`,
         ]
       : [...head, `${first}, so ${SQRT}${n} ≈ ${value.toFixed(2)}.`],
+    walkthrough: decoy
+      ? skipped(nearSquareWalk(a, k, sign, true), why)
+      : nearSquareWalk(a, k, sign, false),
     shortcutFits: !decoy,
   }
 }

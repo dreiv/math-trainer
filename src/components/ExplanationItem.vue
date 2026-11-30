@@ -21,7 +21,7 @@ defineProps<{ value: string; title: string }>()
         />
       </AccordionTrigger>
     </AccordionHeader>
-    <AccordionContent class="px-4 pb-4">
+    <AccordionContent class="px-4 pt-1 pb-5">
       <slot />
     </AccordionContent>
   </AccordionItem>

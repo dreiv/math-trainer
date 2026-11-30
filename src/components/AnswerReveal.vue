@@ -54,11 +54,6 @@ const relativeErrorText = computed(() =>
       </div>
     </dl>
 
-    <ExplanationPanel
-      :key="problem.id"
-      :steps="problem.explanation"
-      :shortcut-fits="problem.shortcutFits"
-      :technique-id="problem.techniqueId"
-    />
+    <ExplanationPanel :key="problem.id" :problem="problem" />
   </div>
 </template>

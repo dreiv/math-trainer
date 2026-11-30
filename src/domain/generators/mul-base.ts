@@ -2,6 +2,8 @@ import { chance, int } from '../rng'
 import type { Level } from '../techniques'
 import type { Generator } from './types'
 import { exact, partialProductSteps } from './util'
+import { midpointWalk, nearBaseWalk, squareNearBaseWalk } from './walk-base'
+import { partialProductWalk, skipped } from './walk-shared'
 
 const MINUS = '−'
 const times = (a: number, b: number) => ({ prompt: `${a} × ${b}`, expr: `${a}*${b}` })
@@ -27,13 +29,12 @@ export const mulMidpoint: Generator = ({ rng, level, decoy }) => {
   if (decoy) {
     const a = m - d
     const b = m + d + int(rng, 1, 2) // not symmetric around any round number
+    const why = `${a} and ${b} are not the same distance from a round number, so the difference of squares does not apply.`
     return {
       ...times(a, b),
       answer: exact(a * b),
-      explanation: [
-        `${a} and ${b} are not the same distance from a round number, so the difference of squares does not apply.`,
-        ...partialProductSteps(a, b),
-      ],
+      explanation: [why, ...partialProductSteps(a, b)],
+      walkthrough: skipped(partialProductWalk(a, b), why),
       shortcutFits: false,
     }
   }
@@ -46,6 +47,7 @@ export const mulMidpoint: Generator = ({ rng, level, decoy }) => {
       `${m}² ${MINUS} ${d}² = ${m * m} ${MINUS} ${d * d}.`,
       `= ${a * b}.`,
     ],
+    walkthrough: midpointWalk(a, b, m, d),
     shortcutFits: true,
   }
 }
@@ -58,8 +60,9 @@ export const mulSquareNearBase: Generator = ({ rng, level, decoy }) => {
   const up = chance(rng, 0.5)
   const op = up ? '+' : MINUS
   const n = up ? base + d : base - d
+  const why = `${d} is large: the cross term and ${d}² are no longer easy.`
   const steps = decoy
-    ? [`${d} is large: the cross term and ${d}² are no longer easy.`, ...partialProductSteps(n, n)]
+    ? [why, ...partialProductSteps(n, n)]
     : [
         `${n} = ${base} ${op} ${d}.`,
         `${base}² ${op} 2 × ${base} × ${d} + ${d}² = ${base * base} ${op} ${2 * base * d} + ${d * d}.`,
@@ -70,6 +73,7 @@ export const mulSquareNearBase: Generator = ({ rng, level, decoy }) => {
     expr: `${n}*${n}`,
     answer: exact(n * n),
     explanation: steps,
+    walkthrough: decoy ? skipped(partialProductWalk(n, n), why) : squareNearBaseWalk(n, base, d),
     shortcutFits: !decoy,
   }
 }
@@ -98,6 +102,7 @@ export const mulNearBase: Generator = ({ rng, level, decoy }) => {
       `Offsets multiplied: ${x} × ${y} = ${x * y}.`,
       join,
     ],
+    walkthrough: nearBaseWalk([p, q], base, [x, y], decoy),
     shortcutFits: !decoy,
   }
 }

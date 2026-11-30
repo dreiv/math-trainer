@@ -1,3 +1,4 @@
+import type { Walkthrough } from './flow'
 import type { Family, Level, TechniqueId } from './techniques'
 
 export type { Family, Level, TechniqueId }
@@ -20,6 +21,7 @@ export interface Problem {
   expr: string // ASCII, mathjs-evaluable, e.g. "48*52"
   answer: Answer
   explanation: string[] // 2–4 short steps of the intended method
+  walkthrough: Walkthrough // the same method as a worked chain and a diagram
   shortcutFits: boolean // false = the tempting shortcut is inconvenient here
 }
 

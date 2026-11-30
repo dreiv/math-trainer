@@ -2,6 +2,8 @@ import { int, pick } from '../rng'
 import type { Level } from '../techniques'
 import type { Generator } from './types'
 import { exact } from './util'
+import { factorDivisorWalk, remainderWalk } from './walk-div'
+import { missingFactorWalk, skipped } from './walk-shared'
 
 const MINUS = '−'
 export const divide = (p: number, d: number) => ({ prompt: `${p} ÷ ${d}`, expr: `${p}/${d}` })
@@ -36,6 +38,7 @@ export const divMissingFactor: Generator = ({ rng, level }) => {
     ...divide(d * q, d),
     answer: exact(q),
     explanation: missingFactorSteps(d * q, d, q),
+    walkthrough: missingFactorWalk(d * q, d, q),
     shortcutFits: true,
   }
 }
@@ -73,6 +76,7 @@ export const divRemainder: Generator = ({ rng, level }) => {
     expr: `mod(${p},${d})`,
     answer: exact(r),
     explanation: steps,
+    walkthrough: remainderWalk(p, d),
     shortcutFits: true,
   }
 }
@@ -84,13 +88,12 @@ export const divFactorDivisor: Generator = ({ rng, level, decoy }) => {
   const q = int(rng, qMin, qMax)
   if (decoy) {
     const d = pick(rng, PRIMES)
+    const why = `${d} is prime, so it cannot be split into two smaller factors.`
     return {
       ...divide(d * q, d),
       answer: exact(q),
-      explanation: [
-        `${d} is prime, so it cannot be split into two smaller factors.`,
-        ...missingFactorSteps(d * q, d, q),
-      ],
+      explanation: [why, ...missingFactorSteps(d * q, d, q)],
+      walkthrough: skipped(missingFactorWalk(d * q, d, q), why),
       shortcutFits: false,
     }
   }
@@ -110,6 +113,7 @@ export const divFactorDivisor: Generator = ({ rng, level, decoy }) => {
       `${p} ÷ ${f1} = ${p / f1}.`,
       `${p / f1} ÷ ${f2} = ${q}.`,
     ],
+    walkthrough: factorDivisorWalk(p, f1, f2, q),
     shortcutFits: true,
   }
 }

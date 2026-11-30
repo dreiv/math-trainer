@@ -1,3 +1,4 @@
+import { DIAGNOSTIC_WALKS } from './diagnostic-walks'
 import { TECHNIQUES } from './techniques'
 import type { Answer, Problem, TechniqueId } from './types'
 
@@ -126,6 +127,12 @@ const ROWS: Row[] = [
   },
 ]
 
+function walkthrough(id: TechniqueId): Problem['walkthrough'] {
+  const walk = DIAGNOSTIC_WALKS[id]
+  if (!walk) throw new Error(`no walkthrough for diagnostic technique: ${id}`)
+  return walk
+}
+
 function family(id: TechniqueId): Problem['family'] {
   const technique = TECHNIQUES.find((t) => t.id === id)
   if (!technique) throw new Error(`unknown technique: ${id}`)
@@ -137,6 +144,7 @@ export const DIAGNOSTIC: Problem[] = ROWS.map((row, i) => ({
   id: `diag-${i + 1}`,
   ...row,
   family: family(row.techniqueId),
+  walkthrough: walkthrough(row.techniqueId),
   level: 1,
   shortcutFits: true,
 }))
