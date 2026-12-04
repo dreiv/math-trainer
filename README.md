@@ -19,6 +19,7 @@ with a score; everything is kept in a local history. Techniques come back on a s
 - Results with score, median time, per-technique breakdown and, after a diagnostic, what to practise next.
 - History with a score chart, per-technique table, JSON export/import and delete.
 - Keyboard-first (Space/Enter, 1/2/3), light and dark themes, reduced-motion support.
+- Installable as an app (PWA) and usable offline once it has loaded.
 
 ## Getting started
 
@@ -44,9 +45,17 @@ pnpm dev
 ## Stack
 
 Vue 3, Vite, TypeScript, Pinia, Vue Router (hash mode), Reka UI, Tailwind 4, VueUse, Valibot, pure-rand, ts-fsrs,
-Chart.js. There is no backend: data lives in `localStorage`.
+Chart.js, vite-plugin-pwa. There is no backend: data lives in `localStorage`.
 
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/deploy.yml` (check, build, GitHub Pages). In the repository settings set
 **Pages → Source: GitHub Actions**. Site: https://dreiv.github.io/math-trainer/
+
+## Install and offline
+
+The deployed site is a PWA. Open it in Chrome, Edge or Safari and choose **Install** (or **Add to Home Screen**); the
+app then opens in its own window. The first visit caches the whole app, so it works offline afterwards. When a newer
+version has been deployed, a banner offers **Reload**; nothing reloads until you say so.
+
+The service worker exists only in the production build. To try it locally, run `pnpm build && pnpm preview`.

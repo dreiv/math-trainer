@@ -1,7 +1,7 @@
 # Math Trainer: agent guide
 
 Anki-style mental-arithmetic trainer: Vue 3, Vite, TypeScript (strict), Pinia, Vue Router (hash mode, for GitHub Pages),
-Reka UI, Tailwind 4, VueUse, Valibot, pure-rand, ts-fsrs, Chart.js, marked, Mermaid. No backend; data lives in `localStorage`.
+Reka UI, Tailwind 4, VueUse, Valibot, pure-rand, ts-fsrs, Chart.js, marked, Mermaid, vite-plugin-pwa. No backend; data lives in `localStorage`.
 The techniques come from `docs/mental_arithmetic_guide.md`.
 
 ## Commands
@@ -45,3 +45,12 @@ src/views/        Home, Session, Results, History
   that every technique, level and decoy has them and that the worked lines and the Mermaid source are valid.
 - Build a `walkthrough` from the generator's parameters, never from its random draws, so the seeds and the
   explanation text of existing problems do not change.
+- The app is a PWA (`vite-plugin-pwa`, configured in `vite.config.ts`). `pnpm build` generates the service worker and the
+  manifest; neither exists under `pnpm dev`. Try them with `pnpm build && pnpm preview`.
+- The whole build is precached, so every emitted file must stay under 2 MiB or the build fails. Raise
+  `workbox.maximumFileSizeToCacheInBytes` only on purpose.
+- Keep `registerType: 'prompt'`: `PwaBanner` offers Reload, and a silent reload would interrupt a timed problem.
+- `workbox-window` is a direct dev dependency on purpose: under pnpm, `virtual:pwa-register` cannot resolve it from
+  `vite-plugin-pwa`'s own dependencies and the build fails.
+- The PNG icons in `public/` are renders of `public/favicon.svg`; the maskable and Apple ones are full-bleed, without the
+  rounded corners. Render them again when the logo changes.

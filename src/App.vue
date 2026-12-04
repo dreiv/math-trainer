@@ -4,6 +4,7 @@ import { useDark, useTitle, useToggle } from '@vueuse/core'
 import { useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import PwaBanner from '@/components/PwaBanner.vue'
 import { storageFailed } from '@/stores/storage'
 
 const APP_TITLE = 'Math Trainer'
@@ -73,6 +74,7 @@ const NAV_LINK =
         <AppButton variant="ghost" size="sm" @click="dismissStorageBanner">Dismiss</AppButton>
       </div>
     </div>
+    <PwaBanner />
     <main ref="main" tabindex="-1" class="mx-auto max-w-3xl px-4 py-8 focus:outline-none">
       <RouterView />
     </main>
